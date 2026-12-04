@@ -61,7 +61,7 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
 
 
 # =====================================================================
-# Estilo (paleta arándano + Modo Sol + botones grandes en español)
+# Estilo (paleta arándano + Modo Sol + diseño limpio y centrado en móvil)
 # =====================================================================
 st.session_state.setdefault("modo_sol", False)
 
@@ -103,32 +103,43 @@ footer { visibility: hidden; }
 [data-testid="stMetricLabel"] { color: #0f172a; font-weight: 800; font-size: 1rem; }
 [data-testid="stMetricValue"] { color: #000000; font-weight: 900; font-size: 1.9rem; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; border: 2.5px solid #0f172a !important; }
-.stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 4rem;
-  font-size: 1.15rem !important; border: 2.5px solid #0f172a !important; }
+.stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.8rem;
+  font-size: 1.1rem !important; border: 2.5px solid #0f172a !important; }
 
-/* ---------- Captura nativa en español ---------- */
+/* ---------- Caja de carga limpia, ordenada y sin desbordes ---------- */
 [data-testid="stFileUploader"] section {
-  border: 3.5px dashed #0f172a !important; border-radius: 22px !important;
-  padding: 2.2rem 1.2rem !important; min-height: 210px !important; background: #f8fafc !important;
+  border: 3px dashed #0f172a !important; border-radius: 20px !important;
+  padding: 1.4rem 1rem !important; background: #f8fafc !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important;
+  text-align: center !important; box-sizing: border-box !important; width: 100% !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] {
+  width: 100% !important; text-align: center !important; margin-bottom: 0.6rem !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] > div {
+  display: flex !important; flex-direction: column !important; align-items: center !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > span,
 [data-testid="stFileUploaderDropzoneInstructions"] > div > small {
   font-size: 0 !important; color: transparent !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > span::before {
-  content: "Toca aquí para abrir la cámara en vertical o elegir foto";
-  font-size: 1.15rem !important; font-weight: 900 !important; color: #000000 !important; display: block;
+  content: "Selecciona tu foto";
+  font-size: 1.05rem !important; font-weight: 900 !important; color: #000000 !important;
+  display: block; white-space: normal !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > small::before {
-  content: "Usa la cámara de tu celular con enfoque nítido o elige de la galería";
-  font-size: 0.95rem !important; font-weight: 700 !important; color: #1e293b !important; display: block; margin-top: 0.3rem;
+  content: "JPG, PNG, WEBP o HEIC";
+  font-size: 0.88rem !important; font-weight: 700 !important; color: #1e293b !important;
+  display: block; margin-top: 0.2rem;
 }
 [data-testid="stFileUploader"] section button {
-  font-size: 0 !important; color: transparent !important; min-height: 4.2rem !important;
-  border-radius: 16px !important; border: 2.5px solid #0f172a !important; margin-top: 0.6rem !important;
+  font-size: 0 !important; color: transparent !important; min-height: 3.4rem !important;
+  width: auto !important; max-width: 100% !important; padding: 0.5rem 1.4rem !important;
+  border-radius: 14px !important; border: 2.5px solid #0f172a !important; margin: 0 auto !important;
 }
 [data-testid="stFileUploader"] section button::after {
-  content: "📸 Abrir cámara / Galería"; font-size: 1.18rem !important; font-weight: 900 !important; color: #000000 !important;
+  content: "Seleccionar archivo"; font-size: 1.05rem !important; font-weight: 900 !important; color: #000000 !important;
 }
 
 img { border-radius: 16px; border: 2px solid #0f172a; }
@@ -154,9 +165,9 @@ img { border-radius: 16px; border: 2px solid #0f172a; }
 .badge { display: inline-block; border-radius: 999px; padding: 0.18rem 0.85rem; font-size: 0.88rem;
   font-weight: 800; color: #fff; margin-left: 0.5rem; vertical-align: middle; }
 .badge.alta { background: #15803d; } .badge.media { background: #b45309; } .badge.baja { background: #b91c1c; }
-.vacio { text-align: center; padding: 2rem 1rem; color: #0f172a; font-weight: 700; background: #f8fafc;
+.vacio { text-align: center; padding: 1.6rem 1rem; color: #0f172a; font-weight: 700; background: #f8fafc;
   border: 2.5px dashed #0f172a; border-radius: 20px; }
-.vacio .ico { font-size: 2.6rem; }
+.vacio .ico { font-size: 2.4rem; }
 .inicio { background: #f8fafc; border: 2px solid #0f172a; border-left: 8px solid #0f172a; border-radius: 16px;
   padding: 1rem 1.1rem; margin-bottom: 0.8rem; color: #000000; font-size: 1rem; }
 </style>
@@ -210,31 +221,42 @@ footer { visibility: hidden; }
 [data-testid="stMetricValue"] { color: #1b1f4b; font-weight: 800; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; box-shadow: 0 2px 10px rgba(27, 31, 75, 0.05); }
 .stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.4rem;
-  font-size: 1.05rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
+  font-size: 1.02rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* ---------- Captura nativa en español (cámara vertical + enfoque real) ---------- */
+/* ---------- Caja de carga limpia, ordenada y sin desbordes ---------- */
 [data-testid="stFileUploader"] section {
-  border: 2.5px dashed #4b5cc4 !important; border-radius: 22px !important;
-  padding: 2.2rem 1.2rem !important; min-height: 200px !important; background: #f8f9ff !important;
+  border: 2px dashed #4b5cc4 !important; border-radius: 20px !important;
+  padding: 1.4rem 1rem !important; background: #f8f9ff !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important;
+  text-align: center !important; box-sizing: border-box !important; width: 100% !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] {
+  width: 100% !important; text-align: center !important; margin-bottom: 0.6rem !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] > div {
+  display: flex !important; flex-direction: column !important; align-items: center !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > span,
 [data-testid="stFileUploaderDropzoneInstructions"] > div > small {
   font-size: 0 !important; color: transparent !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > span::before {
-  content: "Toca aquí para abrir la cámara en vertical o elegir foto";
-  font-size: 1.1rem !important; font-weight: 800 !important; color: #1b1f4b !important; display: block;
+  content: "Selecciona tu foto";
+  font-size: 1.02rem !important; font-weight: 800 !important; color: #1b1f4b !important;
+  display: block; white-space: normal !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > small::before {
-  content: "Usa la cámara de tu celular con enfoque nítido o elige de la galería";
-  font-size: 0.9rem !important; color: #5b6190 !important; display: block; margin-top: 0.3rem;
+  content: "JPG, PNG, WEBP o HEIC";
+  font-size: 0.85rem !important; color: #5b6190 !important;
+  display: block; margin-top: 0.2rem;
 }
 [data-testid="stFileUploader"] section button {
-  font-size: 0 !important; color: transparent !important; min-height: 4rem !important;
-  border-radius: 14px !important; margin-top: 0.6rem !important;
+  font-size: 0 !important; color: transparent !important; min-height: 3.2rem !important;
+  width: auto !important; max-width: 100% !important; padding: 0.5rem 1.4rem !important;
+  border-radius: 12px !important; margin: 0 auto !important;
 }
 [data-testid="stFileUploader"] section button::after {
-  content: "📸 Abrir cámara / Galería"; font-size: 1.12rem !important; font-weight: 800 !important; color: #1b1f4b !important;
+  content: "Seleccionar archivo"; font-size: 1rem !important; font-weight: 700 !important; color: #1b1f4b !important;
 }
 
 img { border-radius: 16px; }
@@ -262,7 +284,7 @@ img { border-radius: 16px; }
 .badge { display: inline-block; border-radius: 999px; padding: 0.15rem 0.8rem; font-size: 0.82rem;
   font-weight: 700; color: #fff; margin-left: 0.5rem; vertical-align: middle; }
 .badge.alta { background: #2f9e6e; } .badge.media { background: #e0a100; } .badge.baja { background: #d9534f; }
-.vacio { text-align: center; padding: 2rem 1rem; color: #5b6190; background: #fff;
+.vacio { text-align: center; padding: 1.6rem 1rem; color: #5b6190; background: #fff;
   border: 1.5px dashed #b9c0ee; border-radius: 20px; }
 .vacio .ico { font-size: 2.4rem; }
 .inicio { background: #fff; border: 1.5px solid #dfe3f5; border-left: 6px solid #4b5cc4; border-radius: 16px;
@@ -308,7 +330,6 @@ DEFECTOS = {
     "avanzado": False,
     "consultas": 0,
 }
-# Ajustes que se guardan en el enlace (nunca la API key)
 PERSISTENTES = ["confianza", "solape", "clases_flor", "clases_verde", "clases_madura",
                 "unidades_ha", "factor_oclusion", "tasa_cuajado", "peso_baya", "area_ha", "responsable"]
 
@@ -316,7 +337,6 @@ for k, v in DEFECTOS.items():
     st.session_state.setdefault(k, v)
 for k, v in {"muestras": [], "calib": [], "ver": 0, "ed_ver": 0, "mosaicos": False, "lote_txt": "Lote 1"}.items():
     st.session_state.setdefault(k, v)
-# Conserva los valores aunque su cuadro no se muestre (por ejemplo, en el modo simple)
 for k in list(DEFECTOS) + ["mosaicos", "lote_txt"]:
     st.session_state[k] = st.session_state[k]
 
@@ -337,7 +357,7 @@ if "restaurado" not in st.session_state:
             if rec:
                 st.session_state.flash = f"💾 Se recuperaron {len(rec)} muestras que tenías guardadas."
         except Exception:
-            pass  # enlace inválido: se ignora
+            pass
 
 VARIEDADES = ["Ventura", "Biloxi", "Emerald", "Snowchaser", "Sekoya Pop", "Legacy", "Duke", "Misty", "Otra"]
 ETAPAS = ["Floración", "Cuajado", "Fruto verde", "Maduración", "Cosecha"]
@@ -347,7 +367,6 @@ NUEVO_LOTE = "➕ Nuevo lote…"
 
 
 def csv_lista(texto):
-    # Normaliza a minúsculas para que "Flores" y "flores" coincidan siempre
     return [c.strip().lower() for c in texto.split(",") if c.strip()]
 
 
@@ -383,7 +402,6 @@ def hoja_configurada():
 
 
 def enviar_pendientes(lista=None):
-    """Envía a la hoja las muestras pendientes (o la lista dada). Devuelve (mensaje, ok)."""
     pend = lista if lista is not None else [m for m in st.session_state.muestras if m.get("sync") != "ok"]
     if not pend:
         return "No hay muestras pendientes de enviar.", True
@@ -396,7 +414,6 @@ def enviar_pendientes(lista=None):
     return f"☁️ Enviadas a tu hoja: {res.get('agregadas', 0)} nuevas, {res.get('actualizadas', 0)} actualizadas.", True
 
 
-# ---------- Callbacks (cambian ajustes antes de redibujar la pantalla) ----------
 def agregar_par_calibracion():
     real, det = st.session_state.get("cal_real", 0), st.session_state.get("cal_det", 0)
     if det > 0:
@@ -462,7 +479,7 @@ else:
     tab_aj = None
 
 # =====================================================================
-# AJUSTES (se define primero: Capturar y Resumen leen estos valores)
+# AJUSTES
 # =====================================================================
 BLOQ_RF = bool(secreto("ROBOFLOW_API_KEY") and secreto("ROBOFLOW_MODEL_ID"))
 BLOQ_HOJA = bool(secreto("SHEETS_URL") and secreto("SHEETS_TOKEN"))
@@ -569,19 +586,17 @@ if avanzado:
     with tab_aj:
         ajustes()
 
-# Lectura de ajustes (normalizada)
 api_key = st.session_state.api_key
 model_id = st.session_state.model_id
 clases_flor = csv_lista(st.session_state.clases_flor)
 clases_verde = csv_lista(st.session_state.clases_verde)
 clases_madura = csv_lista(st.session_state.clases_madura)
-clases_baya = clases_verde + clases_madura
 params = (st.session_state.unidades_ha, st.session_state.factor_oclusion,
           st.session_state.tasa_cuajado, st.session_state.peso_baya)
 
 
 # =====================================================================
-# CAPTURAR (CÁMARA NATIVA VERTICAL CON ENFOQUE REAL + CONTEO AUTOMÁTICO)
+# CAPTURAR (BOTONES SEPARADOS: TOMAR FOTO vs SUBIR IMAGEN + CARGA DIRECTA)
 # =====================================================================
 with tab_cap:
     if st.session_state.get("flash"):
@@ -591,7 +606,7 @@ with tab_cap:
     if not st.session_state.muestras:
         st.markdown(
             '<div class="inicio"><b>Cómo empezar</b><br>'
-            '1️⃣ Escribe el nombre del lote y elige la variedad.<br>2️⃣ Toca el botón para tomar la foto en vertical con tu cámara.<br>'
+            '1️⃣ Escribe el nombre del lote y elige la variedad.<br>2️⃣ Elige <b>📸 Tomar foto</b> o <b>🖼️ Subir imagen</b>.<br>'
             '3️⃣ Revisa el conteo y pulsa <b>Confirmar conteo y guardar muestra</b>.<br>'
             '4️⃣ Repite en 20 puntos del lote y mira el resultado en <b>📊 Resumen</b>.</div>',
             unsafe_allow_html=True,
@@ -634,31 +649,42 @@ with tab_cap:
         st.error("⚠️ Falta configurar ROBOFLOW_API_KEY y ROBOFLOW_MODEL_ID en Streamlit → Secrets.")
 
     paso(1, "Foto del arándano")
-    st.markdown(f'<div class="subt">Misma distancia (40–50 cm) y encuadre vertical en todas las fotos: cada foto es una '
+    st.markdown(f'<div class="subt">Misma distancia (40–50 cm) y encuadre en todas las fotos: cada foto es una '
                 f'unidad de muestreo ({unidad.lower()}).</div>', unsafe_allow_html=True)
 
-    # Usa el selector nativo del celular: abre la cámara en pantalla completa vertical con enfoque automático y HDR
-    if st.session_state.get("vista_jpeg") is None:
+    # Dos botones separados y claros para elegir entre Cámara o Galería
+    st.session_state.setdefault("modo_entrada", "camara")
+    b_cam, b_gal = st.columns(2)
+    with b_cam:
+        tipo_cam = "primary" if st.session_state.modo_entrada == "camara" else "secondary"
+        if st.button("📸 Tomar foto", type=tipo_cam, width="stretch"):
+            st.session_state.modo_entrada = "camara"
+            st.rerun()
+    with b_gal:
+        tipo_gal = "primary" if st.session_state.modo_entrada == "galeria" else "secondary"
+        if st.button("🖼️ Subir imagen", type=tipo_gal, width="stretch"):
+            st.session_state.modo_entrada = "galeria"
+            st.rerun()
+
+    if st.session_state.modo_entrada == "camara":
+        st.caption("Pulsa **Seleccionar archivo** y elige **Cámara** para tomar la foto vertical con enfoque nítido.")
         archivo = st.file_uploader(
-            "Tomar foto o subir imagen",
-            key=f"up_{st.session_state.ver}",
+            "Tomar foto con cámara",
+            key=f"cam_up_{st.session_state.ver}",
             type=["jpg", "jpeg", "png", "webp", "heic"],
             label_visibility="collapsed",
         )
     else:
-        archivo = st.session_state.get("_archivo_cache")
-        if st.button("🔄 Tomar otra foto o cambiar imagen", width="stretch"):
-            st.session_state.ver += 1
-            st.session_state.firma_img = None
-            st.session_state.vista_jpeg = None
-            st.session_state.pred = None
-            st.session_state.error = None
-            st.session_state._archivo_cache = None
-            st.rerun()
+        st.caption("Pulsa **Seleccionar archivo** para elegir una foto de tu galería.")
+        archivo = st.file_uploader(
+            "Subir imagen de galería",
+            key=f"gal_up_{st.session_state.ver}",
+            type=["jpg", "jpeg", "png", "webp", "heic"],
+            label_visibility="collapsed",
+        )
 
     flores = verdes = maduras = 0
     if archivo is not None:
-        st.session_state._archivo_cache = archivo
         datos = archivo.getvalue()
         huella = hashlib.md5(datos).hexdigest()
         usar_mos = bool(st.session_state.mosaicos and avanzado)
@@ -668,11 +694,10 @@ with tab_cap:
             st.session_state.firma_img = clave_analisis
             st.session_state.pred = None
             st.session_state.error = None
-            st.session_state.forzar = False
             st.session_state.vista_jpeg = None
 
             if api_key and model_id:
-                with st.spinner("Detectando flores y bayas…" + (" (mosaicos)" if usar_mos else "")):
+                with st.spinner("Analizando foto y contando flores y bayas…"):
                     try:
                         img_c, pred_c, probs_c, gps_c = detectar_en_cache(
                             huella, datos, api_key, model_id,
@@ -683,7 +708,6 @@ with tab_cap:
                         st.session_state.pred = pred_c
                         st.session_state.consultas += (4 if usar_mos else 1)
 
-                        # Construye etiquetas y colores respetando mayúsculas/minúsculas originales de Roboflow
                         conteo_raw = nucleo.contar(pred_c)
                         nombres_dyn = {}
                         colores_dyn = {}
@@ -709,16 +733,13 @@ with tab_cap:
                     img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 960)
                     st.session_state.vista_jpeg = comprimir_vista_previa(img_tmp)
                 except Exception:
-                    st.session_state.error = ("Ese archivo no parece una foto que pueda leer. Prueba con otra foto de la galería "
-                                              "o toma una nueva con la cámara.")
-
-            st.rerun()
+                    st.session_state.error = ("No se pudo leer ese archivo. Prueba tomando otra foto o eligiendo una imagen válida.")
 
         paso(2, "Resultado")
         problemas = st.session_state.get("problemas_foto") or []
         if problemas:
             st.warning("📷 La foto " + " y ".join(problemas) + ". Con una foto así el conteo sale mal. "
-                       "Conviene repetirla (cada análisis usa una consulta de tu cuenta de Roboflow).")
+                       "Conviene repetirla.")
 
         if st.session_state.get("error"):
             st.error(st.session_state.error)
@@ -727,7 +748,7 @@ with tab_cap:
         vista_jpeg = st.session_state.get("vista_jpeg")
 
         if api_key and model_id and (pred is not None or st.session_state.get("error")):
-            if st.button("🔄 Volver a analizar", width="stretch"):
+            if st.button("🔄 Volver a analizar esta foto", width="stretch"):
                 st.session_state.firma_img = None
                 st.session_state.pred = None
                 st.session_state.error = None
@@ -806,15 +827,12 @@ with tab_cap:
                         texto_hoja, _ok = enviar_pendientes([nueva])
                     aviso += " " + texto_hoja
                 st.session_state.flash = aviso
-                st.session_state.ver += 1          # limpia para la próxima foto
+                st.session_state.ver += 1
                 st.session_state.firma_img = None
                 st.session_state.vista_jpeg = None
                 st.session_state.pred = None
-                st.session_state._archivo_cache = None
                 st.rerun()
-    else:
-        st.markdown('<div class="vacio"><div class="ico">📷</div>Toca el botón de arriba para abrir tu cámara y tomar la foto.</div>',
-                    unsafe_allow_html=True)
+
     if st.session_state.consultas:
         st.caption(f"🧾 Consultas a Roboflow en esta sesión: {st.session_state.consultas}")
 
@@ -996,7 +1014,7 @@ with tab_res:
                         m["lat"], m["lon"] = o.get("lat"), o.get("lon")
                     campos = ("lote", "variedad", "etapa", "etiqueta", "flores", "verdes", "maduras", "responsable", "nota")
                     if o is None or any(o.get(c) != m.get(c) for c in campos):
-                        m["sync"] = ""        # cambió: hay que volver a enviarla
+                        m["sync"] = ""
                     nuevas.append(m)
                 st.session_state.muestras = nuevas
                 st.session_state.ed_ver += 1
@@ -1040,7 +1058,6 @@ with tab_res:
 # GUÍA (INSTRUCCIÓN DE ICONO AL INICIO + ACORDEONES VERTICALES)
 # =====================================================================
 def ilustrar(clave, pie, foto_real=False):
-    """Muestra la foto real en assets/mi_<clave>.jpg o, si no existe, la ilustración cacheada."""
     res = obtener_imagen_guia_cache(clave)
     if res is None:
         return
@@ -1091,7 +1108,7 @@ with tab_guia:
     st.caption("ContaBlue · los resultados son estimaciones, contrástalos con tu cosecha real.")
 
 # =====================================================================
-# Autoguardado en el enlace (se ejecuta al final de cada pasada)
+# Autoguardado en el enlace
 # =====================================================================
 try:
     hay_cambios = any(st.session_state[k] != DEFECTOS[k] for k in PERSISTENTES)

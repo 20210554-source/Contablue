@@ -61,7 +61,7 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
 
 
 # =====================================================================
-# Estilo (paleta arándano + Modo Sol + cámara vertical nítida)
+# Estilo (paleta arándano + Modo Sol + visor vertical estilo celular)
 # =====================================================================
 st.session_state.setdefault("modo_sol", False)
 
@@ -96,12 +96,12 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.6rem;
   font-size: 1.05rem !important; border: 2.5px solid #0f172a !important; }
 
-/* Cámara vertical amplia como pantalla de celular */
+/* Visor vertical estilo cámara de celular (como la 1.ª imagen) */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
 [data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; overflow: hidden !important; border-radius: 20px !important; }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 72vh !important; min-height: 520px !important; max-height: 78vh !important;
+  width: 100% !important; height: 68vh !important; min-height: 480px !important; max-height: 75vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 3px solid #0f172a !important; display: block !important;
 }
@@ -113,15 +113,16 @@ footer { visibility: hidden; }
 [data-testid="stCameraInput"] button[title*="Switch"],
 [data-testid="stCameraInput"] button[aria-label*="Switch"],
 [data-testid="stCameraInput"] button[data-cam-switch="1"] {
-  position: absolute !important; top: 10px !important; right: 10px !important;
-  width: auto !important; min-width: 0 !important; min-height: 2.3rem !important;
-  padding: 0.25rem 0.7rem !important; border-radius: 12px !important;
+  position: absolute !important; top: 14px !important; right: 14px !important;
+  width: auto !important; min-width: 0 !important; min-height: 2.6rem !important;
+  padding: 0.35rem 0.75rem !important; border-radius: 12px !important;
   margin-top: 0 !important; z-index: 20 !important;
-  background: rgba(15, 23, 42, 0.85) !important; color: #ffffff !important;
-  border: 2px solid #ffffff !important; font-size: 0.88rem !important; font-weight: 800 !important;
+  background: rgba(30, 41, 59, 0.82) !important; color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+  font-size: 0.85rem !important; font-weight: 700 !important; line-height: 1.15 !important;
 }
 
-/* Galería limpia: sin marco punteado redundante ni textos dobles */
+/* Galería limpia */
 [data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
   border: none !important; background: transparent !important;
@@ -206,12 +207,12 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.3rem;
   font-size: 0.98rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* Cámara vertical amplia como pantalla de celular */
+/* Visor vertical estilo cámara de celular (como la 1.ª imagen) */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
 [data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; overflow: hidden !important; border-radius: 20px !important; }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 72vh !important; min-height: 520px !important; max-height: 78vh !important;
+  width: 100% !important; height: 68vh !important; min-height: 480px !important; max-height: 75vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 2px solid #4b5cc4 !important; display: block !important;
 }
@@ -222,15 +223,16 @@ footer { visibility: hidden; }
 [data-testid="stCameraInput"] button[title*="Switch"],
 [data-testid="stCameraInput"] button[aria-label*="Switch"],
 [data-testid="stCameraInput"] button[data-cam-switch="1"] {
-  position: absolute !important; top: 10px !important; right: 10px !important;
-  width: auto !important; min-width: 0 !important; min-height: 2.3rem !important;
-  padding: 0.25rem 0.7rem !important; border-radius: 12px !important;
+  position: absolute !important; top: 14px !important; right: 14px !important;
+  width: auto !important; min-width: 0 !important; min-height: 2.6rem !important;
+  padding: 0.35rem 0.75rem !important; border-radius: 12px !important;
   margin-top: 0 !important; z-index: 20 !important;
-  background: rgba(27, 31, 75, 0.85) !important; color: #ffffff !important;
-  border: 1.5px solid #ffffff !important; font-size: 0.88rem !important; font-weight: 700 !important;
+  background: rgba(30, 41, 59, 0.80) !important; color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  font-size: 0.85rem !important; font-weight: 700 !important; line-height: 1.15 !important;
 }
 
-/* Galería limpia: sin marco punteado redundante ni textos dobles */
+/* Galería limpia */
 [data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
   border: none !important; background: transparent !important;
@@ -239,8 +241,8 @@ footer { visibility: hidden; }
 [data-testid="stFileUploaderDropzoneInstructions"],
 [data-testid="stFileUploader"] small { display: none !important; }
 [data-testid="stFileUploader"] section button {
-  width: 100% !important; min-height: 3.4rem !important;
-  border-radius: 14px !important; border: 1.5px solid #4b5cc4 !important;
+  width: 100% !important; min-height: 3.6rem !important;
+  border-radius: 16px !important; border: 1.5px solid #4b5cc4 !important;
   background: #ffffff !important; color: #1b1f4b !important; font-weight: 700 !important;
 }
 
@@ -277,15 +279,14 @@ img { border-radius: 16px; }
         unsafe_allow_html=True,
     )
 
-# Traduce textos internos de la cámara al español y ubica el botón de cambiar cámara dentro del visor
+# Traduce textos internos de la cámara al español y mantiene el botón de cambiar cámara dentro del visor
 components.html(
     """
 <script>
 (function() {
   const traducciones = {
     "take photo": "📸 Tomar foto",
-    "clear photo": "🗑️ Borrar foto",
-    "switch camera": "🔄 Cambiar cámara"
+    "clear photo": "🗑️ Borrar foto"
   };
   function aplicarTraduccion() {
     const doc = window.parent.document;
@@ -300,8 +301,8 @@ components.html(
         btn.dataset.camSwitch = "1";
         btn.setAttribute("aria-label", "Cambiar cámara");
         btn.setAttribute("title", "Cambiar cámara");
-        if (rawTxt !== "🔄 Cambiar cámara") {
-          btn.textContent = "🔄 Cambiar cámara";
+        if (rawTxt !== "Cambiar\\ncámara" && rawTxt !== "Cambiar cámara") {
+          btn.innerHTML = "Cambiar<br>cámara";
         }
         return;
       }

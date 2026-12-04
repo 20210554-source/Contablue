@@ -8,6 +8,7 @@ from datetime import datetime
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 from PIL import Image
 
 import nucleo
@@ -60,7 +61,7 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
 
 
 # =====================================================================
-# Estilo (paleta arándano + Modo Sol + diseño limpio)
+# Estilo (paleta arándano + Modo Sol + cámara móvil + galería limpia)
 # =====================================================================
 st.session_state.setdefault("modo_sol", False)
 
@@ -95,58 +96,34 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.6rem;
   font-size: 1.05rem !important; border: 2.5px solid #0f172a !important; }
 
-[data-testid="stCameraInput"] {
-  width: 100% !important; border: 3px solid #0f172a; border-radius: 22px;
-  padding: 0.4rem 0.4rem 0.7rem 0.4rem; background: #f8fafc; text-align: center;
-}
-[data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; }
+/* Cámara vertical de celular sin recortes ni barras cortadas */
+[data-testid="stCameraInput"] { width: 100% !important; }
+[data-testid="stCameraInput"] > div { width: 100% !important; }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 500px !important; min-height: 460px !important;
-  max-height: 70vh !important; object-fit: cover !important; border-radius: 18px !important; display: block !important;
+  width: 100% !important; height: auto !important; min-height: 360px !important;
+  max-height: 68vh !important; aspect-ratio: 3 / 4 !important;
+  object-fit: cover !important; border-radius: 20px !important;
+  border: 3px solid #0f172a !important; display: block !important;
 }
-[data-testid="stCameraInput"] > div > button {
-  width: 68px !important; height: 68px !important; min-width: 68px !important; max-width: 68px !important;
-  min-height: 68px !important; padding: 0 !important; border-radius: 50% !important;
-  background: #ffffff !important; border: 5px solid #0f172a !important;
-  color: transparent !important; font-size: 0 !important; line-height: 0 !important;
-  margin: -40px auto 0 auto !important; position: relative !important; z-index: 10 !important;
-  display: flex !important; align-items: center !important; justify-content: center !important;
+[data-testid="stCameraInput"] button {
+  width: 100% !important; min-height: 3.5rem !important; border-radius: 16px !important;
+  font-weight: 900 !important; border: 2.5px solid #0f172a !important;
+  margin-top: 0.5rem !important;
 }
-[data-testid="stCameraInput"] > div > button::after {
-  content: "📸"; font-size: 1.55rem !important; line-height: 1 !important; color: #000000 !important;
-}
-[data-testid="stCameraInput"] button[title*="Switch"],
-[data-testid="stCameraInput"] button[aria-label*="Switch"] {
-  width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important;
-  border-radius: 50% !important; margin: 0 !important; font-size: 1rem !important; color: inherit !important;
-}
-[data-testid="stCameraInput"] button[title*="Switch"]::after,
-[data-testid="stCameraInput"] button[aria-label*="Switch"]::after { content: none !important; }
 
+/* Galería limpia: sin marco punteado redundante ni textos dobles */
+[data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
-  border: 3px dashed #0f172a !important; border-radius: 20px !important;
-  padding: 1.4rem 1rem !important; background: #f8fafc !important;
-  display: flex !important; flex-direction: column !important; align-items: center !important;
-  text-align: center !important; box-sizing: border-box !important; width: 100% !important;
+  border: none !important; background: transparent !important;
+  padding: 0.2rem 0 !important; min-height: 0 !important;
 }
-[data-testid="stFileUploaderDropzoneInstructions"] { width: 100% !important; text-align: center !important; margin-bottom: 0.6rem !important; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div { display: flex !important; flex-direction: column !important; align-items: center !important; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div > span,
-[data-testid="stFileUploaderDropzoneInstructions"] > div > small { font-size: 0 !important; color: transparent !important; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div > span::before {
-  content: "Elige una imagen de tu galería"; font-size: 1.05rem !important; font-weight: 900 !important; color: #000000 !important; display: block;
-}
-[data-testid="stFileUploaderDropzoneInstructions"] > div > small::before {
-  content: "JPG, PNG, WEBP o HEIC"; font-size: 0.88rem !important; font-weight: 700 !important; color: #1e293b !important; display: block; margin-top: 0.2rem;
-}
+[data-testid="stFileUploaderDropzoneInstructions"],
+[data-testid="stFileUploader"] small { display: none !important; }
 [data-testid="stFileUploader"] section button {
-  font-size: 0 !important; color: transparent !important; min-height: 3.4rem !important;
-  width: auto !important; max-width: 100% !important; padding: 0.5rem 1.4rem !important;
-  border-radius: 14px !important; border: 2.5px solid #0f172a !important; margin: 0 auto !important;
-}
-[data-testid="stFileUploader"] section button::after {
-  content: "📂 Abrir galería"; font-size: 1.05rem !important; font-weight: 900 !important; color: #000000 !important;
+  width: 100% !important; min-height: 3.6rem !important;
+  border-radius: 16px !important; border: 2.5px solid #0f172a !important;
+  background: #ffffff !important; color: #000000 !important; font-weight: 900 !important;
 }
 
 img { border-radius: 16px; border: 2px solid #0f172a; }
@@ -220,59 +197,33 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.3rem;
   font-size: 0.98rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-[data-testid="stCameraInput"] {
-  width: 100% !important; border: 2px solid #4b5cc4; border-radius: 22px;
-  padding: 0.4rem 0.4rem 0.7rem 0.4rem; background: #f8f9ff; text-align: center;
-}
-[data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; }
+/* Cámara vertical de celular sin recortes ni barras cortadas */
+[data-testid="stCameraInput"] { width: 100% !important; }
+[data-testid="stCameraInput"] > div { width: 100% !important; }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 500px !important; min-height: 460px !important;
-  max-height: 70vh !important; object-fit: cover !important; border-radius: 18px !important; display: block !important;
+  width: 100% !important; height: auto !important; min-height: 360px !important;
+  max-height: 68vh !important; aspect-ratio: 3 / 4 !important;
+  object-fit: cover !important; border-radius: 20px !important;
+  border: 2px solid #4b5cc4 !important; display: block !important;
 }
-[data-testid="stCameraInput"] > div > button {
-  width: 68px !important; height: 68px !important; min-width: 68px !important; max-width: 68px !important;
-  min-height: 68px !important; padding: 0 !important; border-radius: 50% !important;
-  background: #ffffff !important; border: 5px solid #4b5cc4 !important;
-  box-shadow: 0 4px 14px rgba(27, 31, 75, 0.35), inset 0 0 0 4px #eef1ff !important;
-  color: transparent !important; font-size: 0 !important; line-height: 0 !important;
-  margin: -40px auto 0 auto !important; position: relative !important; z-index: 10 !important;
-  display: flex !important; align-items: center !important; justify-content: center !important;
+[data-testid="stCameraInput"] button {
+  width: 100% !important; min-height: 3.4rem !important; border-radius: 14px !important;
+  font-weight: 700 !important; margin-top: 0.5rem !important;
 }
-[data-testid="stCameraInput"] > div > button::after {
-  content: "📸"; font-size: 1.55rem !important; line-height: 1 !important; color: #1b1f4b !important;
-}
-[data-testid="stCameraInput"] button[title*="Switch"],
-[data-testid="stCameraInput"] button[aria-label*="Switch"] {
-  width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important;
-  border-radius: 50% !important; margin: 0 !important; font-size: 1rem !important; color: inherit !important;
-}
-[data-testid="stCameraInput"] button[title*="Switch"]::after,
-[data-testid="stCameraInput"] button[aria-label*="Switch"]::after { content: none !important; }
 
+/* Galería limpia: sin marco punteado redundante ni textos dobles */
+[data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
-  border: 2px dashed #4b5cc4 !important; border-radius: 20px !important;
-  padding: 1.4rem 1rem !important; background: #f8f9ff !important;
-  display: flex !important; flex-direction: column !important; align-items: center !important;
-  text-align: center !important; box-sizing: border-box !important; width: 100% !important;
+  border: none !important; background: transparent !important;
+  padding: 0.2rem 0 !important; min-height: 0 !important;
 }
-[data-testid="stFileUploaderDropzoneInstructions"] { width: 100% !important; text-align: center !important; margin-bottom: 0.6rem !important; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div { display: flex !important; flex-direction: column !important; align-items: center !important; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div > span,
-[data-testid="stFileUploaderDropzoneInstructions"] > div > small { font-size: 0 !important; color: transparent !important; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div > span::before {
-  content: "Elige una imagen de tu galería"; font-size: 1.02rem !important; font-weight: 800 !important; color: #1b1f4b !important; display: block;
-}
-[data-testid="stFileUploaderDropzoneInstructions"] > div > small::before {
-  content: "JPG, PNG, WEBP o HEIC"; font-size: 0.85rem !important; color: #5b6190 !important; display: block; margin-top: 0.2rem;
-}
+[data-testid="stFileUploaderDropzoneInstructions"],
+[data-testid="stFileUploader"] small { display: none !important; }
 [data-testid="stFileUploader"] section button {
-  font-size: 0 !important; color: transparent !important; min-height: 3.2rem !important;
-  width: auto !important; max-width: 100% !important; padding: 0.5rem 1.4rem !important;
-  border-radius: 12px !important; margin: 0 auto !important;
-}
-[data-testid="stFileUploader"] section button::after {
-  content: "📂 Abrir galería"; font-size: 1rem !important; font-weight: 700 !important; color: #1b1f4b !important;
+  width: 100% !important; min-height: 3.4rem !important;
+  border-radius: 14px !important; border: 1.5px solid #4b5cc4 !important;
+  background: #ffffff !important; color: #1b1f4b !important; font-weight: 700 !important;
 }
 
 img { border-radius: 16px; }
@@ -307,6 +258,33 @@ img { border-radius: 16px; }
 """,
         unsafe_allow_html=True,
     )
+
+# Traduce textos internos de la cámara ("Take Photo", "Clear photo") al español
+components.html(
+    """
+<script>
+(function() {
+  const traducciones = {
+    "take photo": "📸 Tomar foto",
+    "clear photo": "🗑️ Borrar foto"
+  };
+  function aplicarTraduccion() {
+    const doc = window.parent.document;
+    doc.querySelectorAll('[data-testid="stCameraInput"] button').forEach((btn) => {
+      const txt = (btn.innerText || btn.textContent || "").trim().toLowerCase();
+      if (traducciones[txt]) {
+        btn.textContent = traducciones[txt];
+      }
+    });
+  }
+  aplicarTraduccion();
+  const obs = new MutationObserver(aplicarTraduccion);
+  obs.observe(window.parent.document.body, { childList: true, subtree: true });
+})();
+</script>
+""",
+    height=0,
+)
 
 
 def paso(numero, texto):
@@ -516,7 +494,7 @@ sec = st.session_state.seccion_activa
 
 
 # =====================================================================
-# VISTA 1: CAPTURAR (SOLO TOMAR FOTO O SUBIR IMAGEN)
+# VISTA 1: CAPTURAR
 # =====================================================================
 if sec == "capturar":
     if st.session_state.get("flash"):
@@ -591,13 +569,13 @@ if sec == "capturar":
 
     if st.session_state.modo_entrada == "camara":
         archivo = st.camera_input(
-            "Tomar foto",
+            "Cámara",
             key=f"cam_{st.session_state.ver}",
             label_visibility="collapsed",
         )
     else:
         archivo = st.file_uploader(
-            "Subir imagen",
+            "Galería",
             key=f"gal_up_{st.session_state.ver}",
             type=["jpg", "jpeg", "png", "webp", "heic"],
             label_visibility="collapsed",
@@ -1048,4 +1026,76 @@ elif sec == "ajustes" and avanzado:
         h1, h2 = st.columns(2)
         d_hil = h1.number_input("Distancia entre hileras (m)", min_value=0.1, value=3.0, step=0.1, key="d_hil")
         d_pla = h2.number_input("Distancia entre plantas (m)", min_value=0.1, value=1.0, step=0.1, key="d_pla")
-        plantas_ha = 10000
+        plantas_ha = 10000.0 / (d_hil * d_pla)
+        metros_ha = 10000.0 / d_hil
+        g1, g2 = st.columns(2)
+        g1.button(f"Usar {plantas_ha:,.0f} plantas/ha", on_click=usar_valor, args=("unidades_ha", float(round(plantas_ha))), width="stretch")
+        g2.button(f"Usar {metros_ha:,.0f} m de hilera/ha", on_click=usar_valor, args=("unidades_ha", float(round(metros_ha))), width="stretch")
+
+        st.markdown("**Peso medio de la baya**")
+        p1, p2 = st.columns(2)
+        n_b = p1.number_input("Nº de bayas pesadas", min_value=1, value=100, step=10, key="n_bayas_peso")
+        g_b = p2.number_input("Peso total (g)", min_value=0.1, value=200.0, step=10.0, key="g_bayas_peso")
+        prom = g_b / n_b
+        st.button(f"Usar {prom:.2f} g por baya", on_click=usar_valor, args=("peso_baya", float(round(prom, 2))), width="stretch")
+
+        st.markdown("**Tasa de cuajado**")
+        q1, q2 = st.columns(2)
+        fl_m = q1.number_input("Flores marcadas", min_value=1, value=100, step=10, key="fl_marcadas")
+        fr_c = q2.number_input("Frutos que cuajaron", min_value=0, value=60, step=5, key="fr_cuajados")
+        tasa = min(fr_c / fl_m, 1.0)
+        st.button(f"Usar cuajado de {tasa:.0%}", on_click=usar_valor, args=("tasa_cuajado", round(round(tasa / 0.05) * 0.05, 2)), width="stretch")
+
+    with st.expander("🎯 Calibrar el factor de oclusión"):
+        cc1, cc2 = st.columns(2)
+        cc1.number_input("Conteo real (a mano)", min_value=0, step=1, key="cal_real")
+        cc2.number_input("Conteo de la app", min_value=0, step=1, key="cal_det")
+        st.button("➕ Añadir par", on_click=agregar_par_calibracion, width="stretch")
+        if st.session_state.calib:
+            st.dataframe(pd.DataFrame(st.session_state.calib, columns=["Real", "App"]), hide_index=True)
+            f = nucleo.factor_calibracion(st.session_state.calib)
+            if f:
+                st.metric("Factor calculado", f"{f:.2f}")
+                b1, b2 = st.columns(2)
+                b1.button("✅ Usar este factor", on_click=aplicar_factor, width="stretch")
+                b2.button("🗑️ Borrar pares", on_click=limpiar_calibracion, width="stretch")
+
+
+# =====================================================================
+# VISTA 4: GUÍA
+# =====================================================================
+elif sec == "guia":
+    def ilustrar(clave, pie, foto_real=False):
+        res = obtener_imagen_guia_cache(clave)
+        if res is None:
+            return
+        img, propia = res
+        st.image(img, width="stretch")
+        st.caption(pie + ("" if (propia or foto_real) else " · Ilustración de referencia"))
+
+    st.markdown(
+        '<div class="inicio"><b>📱 Pon ContaBlue como icono en tu celular</b><br>'
+        '• <b>Android (Chrome):</b> toca el menú <b>⋮</b> → <b>Instalar app</b>.<br>'
+        '• <b>iPhone (Safari):</b> toca <b>Compartir ⬆️</b> → <b>Añadir a pantalla de inicio</b>.</div>',
+        unsafe_allow_html=True,
+    )
+    with st.expander("📸 Cómo tomar buenas fotos", expanded=True):
+        st.markdown(
+            "1. Colócate a **40–50 cm** de la rama.\n"
+            "2. Evita que tu sombra tape la planta y usa el mismo ángulo en todo el lote.\n"
+            "3. Una foto = una planta (o 1 m de hilera), siempre igual."
+        )
+        ilustrar("distancia", "Distancia ideal de captura (40–50 cm).")
+        ilustrar("angulos", "Elige un ángulo al empezar y úsalo igual en todo el lote.", foto_real=True)
+        ilustrar("encuadre", "Una foto = una planta o 1 m de hilera.")
+    with st.expander("🟢 🫐 Verde o madura"):
+        st.markdown("- **Verde:** baya verde o pintona.\n- **Madura:** azul oscuro parejo, lista para cosechar.")
+        ilustrar("madurez", "Clasificación por color en campo.")
+    with st.expander("📍 Cuántas fotos hacer"):
+        st.markdown(f"Al menos **{MUESTRAS_META} por lote**, repartidas por todo el lote.")
+    with st.expander("💾 Guardar en Excel o en Google Sheets"):
+        st.markdown("📊 **Excel:** descarga tu archivo desde **Resumen**.\n☁️ **Google Sheets:** envía las muestras automáticamente si está conectado.")
+    with st.expander("🎯 Calibrar y cómo se calcula (avanzado)"):
+        st.markdown("**Fórmula:** `kg/ha = (bayas + flores × cuajado) × oclusión × unidades por ha × peso por baya`.")
+    with st.expander("🔒 Privacidad"):
+        st.markdown("Las **fotos no se guardan**. Tus conteos quedan en tu sesión, en tu Excel o en Google Sheets.")

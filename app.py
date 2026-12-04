@@ -26,21 +26,30 @@ st.set_page_config(
 )
 
 # =====================================================================
-# Caché compartida entre dispositivos para evitar lentitud y trabas
+# Caché ligera y compartida para evitar lentitud en celular y multiusuario
 # =====================================================================
 @st.cache_data(show_spinner=False, max_entries=16)
 def obtener_imagen_guia_cache(clave: str):
-    """Decodifica una sola vez las ilustraciones de la guía para todos los celulares."""
+    """Decodifica una sola vez las ilustraciones de la guía para evitar trabas al cambiar de pestaña."""
     if imagenes_guia is None:
         return None
     return imagenes_guia.imagen_guia(clave)
 
 
-@st.cache_data(show_spinner=False, max_entries=64)
+def comprimir_vista_previa(img: Image.Image, max_lado: int = 850) -> bytes:
+    """Convierte la imagen dibujada a JPEG ligero para que el celular no se ponga lento."""
+    copia = img.copy()
+    copia.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    copia.convert("RGB").save(buf, format="JPEG", quality=82, optimize=True)
+    return buf.getvalue()
+
+
+@st.cache_data(show_spinner=False, max_entries=40)
 def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str,
                       confianza: float, solape: float, usar_mos: bool):
-    """Evita repetir llamadas o procesamiento pesado si la foto ya fue analizada."""
-    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 1600 if usar_mos else 1280)
+    """Cachea la detección por huella de foto para no bloquear el servidor con varios dispositivos."""
+    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 1280 if usar_mos else 960)
     problemas = nucleo.calidad_foto(img)
     gps = nucleo.gps_exif(datos_img)
 
@@ -60,10 +69,11 @@ if st.session_state.modo_sol:
     st.markdown(
         """
 <style>
-.block-container { padding-top: 0.8rem; padding-bottom: 3rem; max-width: 780px; }
+.block-container { padding-top: 0.8rem; padding-bottom: 3rem; max-width: 860px; }
 footer { visibility: hidden; }
 .stApp { background-color: #ffffff; color: #000000; }
 
+/* ---------- Cabecera Modo Sol ---------- */
 .hero { position: relative; overflow: hidden; color: #ffffff;
   background: #0f172a; border: 3px solid #000000;
   padding: 1.3rem; border-radius: 20px; margin-bottom: 0.8rem; }
@@ -74,33 +84,49 @@ footer { visibility: hidden; }
   padding: 0.22rem 0.75rem; font-size: 0.9rem; font-weight: 700; margin: 0 0.3rem 0.3rem 0; }
 .bola { display: none; }
 
+/* ---------- Pestañas grandes ---------- */
 .stTabs [data-baseweb="tab-list"] { gap: 0.45rem; overflow-x: auto; padding-bottom: 0.3rem; }
 .stTabs [data-baseweb="tab"] { background: #ffffff; border: 2.5px solid #0f172a; border-radius: 16px;
   padding: 0.7rem 1.15rem; height: auto; white-space: nowrap; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
 .stTabs [aria-selected="true"] { background: #0f172a; color: #ffffff !important; border-color: #0f172a; }
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
 
+/* ---------- Secciones ---------- */
 .paso { display: flex; align-items: center; gap: 0.6rem; margin: 1.2rem 0 0.4rem 0;
   font-size: 1.3rem; font-weight: 900; color: #000000; }
 .paso .num { background: #0f172a; color: #fff; width: 2rem; height: 2rem; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; }
 .subt { color: #1e293b; font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
 
+/* ---------- Tarjetas y botones gigantes ---------- */
 [data-testid="stMetric"] { background: #ffffff; border: 2.5px solid #0f172a; border-radius: 18px; padding: 0.9rem 1rem; }
 [data-testid="stMetricLabel"] { color: #0f172a; font-weight: 800; font-size: 1rem; }
-[data-testid="stMetricValue"] { color: #000000; font-weight: 900; font-size: 1.8rem; }
+[data-testid="stMetricValue"] { color: #000000; font-weight: 900; font-size: 1.9rem; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; border: 2.5px solid #0f172a !important; }
 .stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 4rem;
   font-size: 1.18rem !important; border: 2.5px solid #0f172a !important; }
 
-/* Cámara y cargador extra grandes */
-[data-testid="stCameraInput"] { border: 3px solid #0f172a; border-radius: 20px; padding: 0.5rem; background: #f8fafc; }
-[data-testid="stCameraInput"] video, [data-testid="stCameraInput"] img {
-  width: 100% !important; min-height: 360px !important; max-height: 540px !important; object-fit: cover; border-radius: 16px; }
-[data-testid="stCameraInput"] button { min-height: 4.2rem !important; font-size: 1.2rem !important; font-weight: 900 !important; }
-[data-testid="stFileUploader"] section { border: 3px dashed #0f172a !important; border-radius: 18px !important;
-  padding: 1.6rem 1.2rem !important; min-height: 140px !important; background: #f8fafc !important; }
-[data-testid="stFileUploader"] button { min-height: 3.6rem !important; font-size: 1.1rem !important; font-weight: 900 !important; }
+/* Cámara extra grande en pantalla */
+[data-testid="stCameraInput"] {
+  width: 100% !important; border: 3.5px solid #0f172a; border-radius: 22px; padding: 0.6rem; background: #f8fafc;
+}
+[data-testid="stCameraInput"] > div,
+[data-testid="stCameraInput"] video,
+[data-testid="stCameraInput"] img {
+  width: 100% !important; min-height: 460px !important; max-height: 680px !important;
+  object-fit: cover !important; border-radius: 16px !important;
+}
+[data-testid="stCameraInput"] button {
+  width: 100% !important; min-height: 4.8rem !important; font-size: 1.3rem !important;
+  font-weight: 900 !important; margin-top: 0.5rem !important;
+}
+[data-testid="stFileUploader"] section {
+  border: 3px dashed #0f172a !important; border-radius: 18px !important;
+  padding: 2rem 1.2rem !important; min-height: 170px !important; background: #f8fafc !important;
+}
+[data-testid="stFileUploader"] button {
+  min-height: 4rem !important; font-size: 1.15rem !important; font-weight: 900 !important;
+}
 
 img { border-radius: 16px; border: 2px solid #0f172a; }
 .tarjeta-campo { background: #ffffff; border: 2.5px solid #0f172a; border-radius: 18px;
@@ -112,7 +138,10 @@ img { border-radius: 16px; border: 2px solid #0f172a; }
   [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.5rem !important; }
   [data-testid="stColumn"], [data-testid="column"] { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
   [data-testid="stMetric"] { padding: 0.65rem; }
-  [data-testid="stMetricValue"] { font-size: 1.45rem; }
+  [data-testid="stMetricValue"] { font-size: 1.55rem; }
+  [data-testid="stCameraInput"] > div,
+  [data-testid="stCameraInput"] video,
+  [data-testid="stCameraInput"] img { min-height: 420px !important; }
 }
 
 .estado { border-radius: 14px; padding: 0.75rem 1rem; font-weight: 900; font-size: 1.05rem;
@@ -142,9 +171,10 @@ else:
     st.markdown(
         """
 <style>
-.block-container { padding-top: 1rem; padding-bottom: 3rem; max-width: 780px; }
+.block-container { padding-top: 1rem; padding-bottom: 3rem; max-width: 860px; }
 footer { visibility: hidden; }
 
+/* ---------- Cabecera ---------- */
 .hero { position: relative; overflow: hidden; color: #fff;
   background: linear-gradient(135deg, #1b1f4b 0%, #3f4a9e 60%, #5d6cd6 100%);
   padding: 1.5rem 1.5rem 1.3rem 1.5rem; border-radius: 24px; margin-bottom: 0.8rem;
@@ -163,34 +193,50 @@ footer { visibility: hidden; }
 .b2 { width: 58px; height: 58px; right: 78px; bottom: -14px; opacity: 0.85; }
 .b3 { width: 38px; height: 38px; right: 22px; bottom: 34px; opacity: 0.8; }
 
+/* ---------- Pestañas grandes ---------- */
 .stTabs [data-baseweb="tab-list"] { gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; }
 .stTabs [data-baseweb="tab"] { background: #ffffff; border: 1.5px solid #dfe3f5; border-radius: 999px;
   padding: 0.65rem 1.15rem; height: auto; white-space: nowrap; color: #3f4a9e; font-weight: 700; font-size: 1rem; }
 .stTabs [aria-selected="true"] { background: #4b5cc4; color: #ffffff !important; border-color: #4b5cc4; }
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
 
+/* ---------- Secciones ---------- */
 .paso { display: flex; align-items: center; gap: 0.6rem; margin: 1.3rem 0 0.4rem 0;
   font-size: 1.25rem; font-weight: 800; color: #1b1f4b; }
 .paso .num { background: #4b5cc4; color: #fff; width: 1.9rem; height: 1.9rem; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; }
 .subt { color: #5b6190; font-size: 0.95rem; margin-bottom: 0.4rem; }
 
+/* ---------- Tarjetas y botones grandes para campo ---------- */
 [data-testid="stMetric"] { background: #ffffff; border: 1.5px solid #dfe3f5; border-radius: 18px;
   padding: 0.85rem 1rem; box-shadow: 0 3px 12px rgba(27, 31, 75, 0.08); }
 [data-testid="stMetricLabel"] { color: #5b6190; font-weight: 700; }
-[data-testid="stMetricValue"] { color: #1b1f4b; font-weight: 800; }
+[data-testid="stMetricValue"] { color: #1b1f4b; font-weight: 800; font-size: 1.85rem; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; box-shadow: 0 2px 10px rgba(27, 31, 75, 0.05); }
 .stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 800; min-height: 3.8rem;
   font-size: 1.15rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* Cámara y cargador extra grandes */
-[data-testid="stCameraInput"] { border: 2.5px solid #4b5cc4; border-radius: 20px; padding: 0.5rem; background: #f8f9ff; }
-[data-testid="stCameraInput"] video, [data-testid="stCameraInput"] img {
-  width: 100% !important; min-height: 360px !important; max-height: 540px !important; object-fit: cover; border-radius: 16px; }
-[data-testid="stCameraInput"] button { min-height: 4.2rem !important; font-size: 1.18rem !important; font-weight: 800 !important; }
-[data-testid="stFileUploader"] section { border: 2.5px dashed #4b5cc4 !important; border-radius: 18px !important;
-  padding: 1.6rem 1.2rem !important; min-height: 140px !important; background: #f8f9ff !important; }
-[data-testid="stFileUploader"] button { min-height: 3.6rem !important; font-size: 1.1rem !important; font-weight: 800 !important; }
+/* Cámara extra grande en pantalla */
+[data-testid="stCameraInput"] {
+  width: 100% !important; border: 2.5px solid #4b5cc4; border-radius: 22px; padding: 0.6rem; background: #f8f9ff;
+}
+[data-testid="stCameraInput"] > div,
+[data-testid="stCameraInput"] video,
+[data-testid="stCameraInput"] img {
+  width: 100% !important; min-height: 460px !important; max-height: 680px !important;
+  object-fit: cover !important; border-radius: 16px !important;
+}
+[data-testid="stCameraInput"] button {
+  width: 100% !important; min-height: 4.8rem !important; font-size: 1.25rem !important;
+  font-weight: 800 !important; margin-top: 0.5rem !important;
+}
+[data-testid="stFileUploader"] section {
+  border: 2.5px dashed #4b5cc4 !important; border-radius: 18px !important;
+  padding: 2rem 1.2rem !important; min-height: 170px !important; background: #f8f9ff !important;
+}
+[data-testid="stFileUploader"] button {
+  min-height: 4rem !important; font-size: 1.15rem !important; font-weight: 800 !important;
+}
 
 img { border-radius: 16px; }
 .tarjeta-campo { background: #ffffff; border: 1.5px solid #dfe3f5; border-radius: 18px;
@@ -198,14 +244,19 @@ img { border-radius: 16px; }
 .tarjeta-campo .tc-tit { font-size: 1.08rem; font-weight: 800; color: #1b1f4b; margin-bottom: 0.25rem; }
 .tarjeta-campo .tc-txt { font-size: 0.94rem; color: #4a507a; }
 
+/* En celular las columnas se quedan lado a lado (no se apilan) */
 @media (max-width: 640px) {
   [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.5rem !important; }
   [data-testid="stColumn"], [data-testid="column"] { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
   [data-testid="stMetric"] { padding: 0.65rem; }
-  [data-testid="stMetricValue"] { font-size: 1.4rem; }
+  [data-testid="stMetricValue"] { font-size: 1.55rem; }
   .hero .titulo { font-size: 1.9rem; } .hero .sub { max-width: 100%; }
+  [data-testid="stCameraInput"] > div,
+  [data-testid="stCameraInput"] video,
+  [data-testid="stCameraInput"] img { min-height: 420px !important; }
 }
 
+/* ---------- Estado de madurez y resultado ---------- */
 .estado { border-radius: 14px; padding: 0.65rem 1rem; font-weight: 700; margin: 0.5rem 0 0.7rem 0; color: #fff; }
 .estado.madura { background: #4b5cc4; } .estado.verde { background: #2f9e6e; } .estado.mezcla { background: #7a6ad8; }
 .resultado { color: #fff; border-radius: 24px; padding: 1.4rem 1.5rem; margin: 0.8rem 0;
@@ -235,7 +286,7 @@ def paso(numero, texto):
 
 
 # =====================================================================
-# Estado y valores por defecto (aislados por sesión para multiusuario)
+# Estado, valores por defecto y recuperación desde el enlace
 # =====================================================================
 def secreto(nombre, defecto=""):
     try:
@@ -249,8 +300,8 @@ DEFECTOS = {
     "model_id": secreto("ROBOFLOW_MODEL_ID"),
     "confianza": 0.40,
     "solape": 0.50,
-    "clases_flor": "flor, flores, flower",
-    "clases_verde": "baya_verde, verde, green, unripe",
+    "clases_flor": "Flores, flor, flores, flower",
+    "clases_verde": "fruto, baya_verde, verde, green, unripe",
     "clases_madura": "baya_madura, madura, maduro, ripe, azul",
     "unidades_ha": 10000.0,
     "factor_oclusion": 1.30,
@@ -265,6 +316,7 @@ DEFECTOS = {
     "avanzado": False,
     "consultas": 0,
 }
+# Ajustes que se guardan en el enlace (nunca la API key)
 PERSISTENTES = ["confianza", "solape", "clases_flor", "clases_verde", "clases_madura",
                 "unidades_ha", "factor_oclusion", "tasa_cuajado", "peso_baya", "area_ha", "responsable"]
 
@@ -272,6 +324,28 @@ for k, v in DEFECTOS.items():
     st.session_state.setdefault(k, v)
 for k, v in {"muestras": [], "calib": [], "ver": 0, "ed_ver": 0, "mosaicos": False, "lote_txt": "Lote 1"}.items():
     st.session_state.setdefault(k, v)
+# Conserva los valores aunque su cuadro no se muestre (por ejemplo, en el modo simple)
+for k in list(DEFECTOS) + ["mosaicos", "lote_txt"]:
+    st.session_state[k] = st.session_state[k]
+
+if "restaurado" not in st.session_state:
+    st.session_state.restaurado = True
+    cod = st.query_params.get("d")
+    if cod:
+        try:
+            est = nucleo.decodificar_estado(cod)
+            rec = [nucleo.sanear_muestra(m) for m in est.get("m", []) if isinstance(m, dict)][:500]
+            st.session_state.muestras = rec
+            for k, v in est.get("a", {}).items():
+                if k in PERSISTENTES:
+                    if isinstance(DEFECTOS[k], float) and isinstance(v, (int, float)):
+                        st.session_state[k] = float(v)
+                    elif isinstance(DEFECTOS[k], str) and isinstance(v, str):
+                        st.session_state[k] = v
+            if rec:
+                st.session_state.flash = f"💾 Se recuperaron {len(rec)} muestras que tenías guardadas."
+        except Exception:
+            pass  # enlace inválido: se ignora
 
 VARIEDADES = ["Ventura", "Biloxi", "Emerald", "Snowchaser", "Sekoya Pop", "Legacy", "Duke", "Misty", "Otra"]
 ETAPAS = ["Floración", "Cuajado", "Fruto verde", "Maduración", "Cosecha"]
@@ -280,7 +354,8 @@ MUESTRAS_META = 20
 
 
 def csv_lista(texto):
-    return [c.strip() for c in texto.split(",") if c.strip()]
+    # Normaliza a minúsculas para evitar fallos entre "Flores" y "flores"
+    return [c.strip().lower() for c in texto.split(",") if c.strip()]
 
 
 def mensaje_error(e):
@@ -328,7 +403,7 @@ def enviar_pendientes(lista=None):
     return f"☁️ Enviadas a tu hoja: {res.get('agregadas', 0)} nuevas, {res.get('actualizadas', 0)} actualizadas.", True
 
 
-# ---------- Callbacks ----------
+# ---------- Callbacks (cambian ajustes antes de redibujar la pantalla) ----------
 def agregar_par_calibracion():
     real, det = st.session_state.get("cal_real", 0), st.session_state.get("cal_det", 0)
     if det > 0:
@@ -355,10 +430,10 @@ def restablecer_ajustes():
 
 
 # =====================================================================
-# Cabecera + Barra rápida de Modo Campo
+# Cabecera + Barra rápida de Modo Campo (Modo Sol y Modo Avanzado)
 # =====================================================================
 n_total = len(st.session_state.muestras)
-chip_guardado = '<span class="chip">🤖 Conteo automático</span>'
+chip_guardado = '<span class="chip">💾 Autoguardado</span>' if n_total else ""
 if hoja_configurada():
     chip_guardado += '<span class="chip">☁️ Hoja conectada</span>'
 st.markdown(
@@ -381,7 +456,7 @@ with c_sol:
         st.rerun()
 with c_av:
     lbl_av = "⚙️ Modo: Avanzado" if st.session_state.avanzado else "🌱 Modo: Simple (Campo)"
-    if st.button(lbl_av, width="stretch", help="Cambia entre vista simple para campo y vista avanzada con calibración."):
+    if st.button(lbl_av, width="stretch", help="Cambia entre vista simple para cosechadores y vista avanzada con calibración."):
         st.session_state.avanzado = not st.session_state.avanzado
         st.rerun()
 
@@ -394,7 +469,7 @@ else:
     tab_aj = None
 
 # =====================================================================
-# AJUSTES
+# AJUSTES (se define primero: Capturar y Resumen leen estos valores)
 # =====================================================================
 BLOQ_RF = bool(secreto("ROBOFLOW_API_KEY") and secreto("ROBOFLOW_MODEL_ID"))
 BLOQ_HOJA = bool(secreto("SHEETS_URL") and secreto("SHEETS_TOKEN"))
@@ -403,9 +478,11 @@ BLOQ_HOJA = bool(secreto("SHEETS_URL") and secreto("SHEETS_TOKEN"))
 def ajustes():
     with st.expander("🔌 Conexión con Roboflow", expanded=not st.session_state.api_key):
         if BLOQ_RF:
-            st.success("🔒 Conexión configurada de forma segura en el servidor.")
+            st.success("🔒 Conexión configurada de forma segura en el servidor. "
+                       "La API key y el Model ID no se muestran aquí.")
         else:
-            st.warning("Falta conectar Roboflow. Guarda ROBOFLOW_API_KEY y ROBOFLOW_MODEL_ID en Streamlit → Secrets.")
+            st.warning("Falta conectar Roboflow. Quien administra la app debe guardar ROBOFLOW_API_KEY y "
+                       "ROBOFLOW_MODEL_ID en Streamlit → Settings → Secrets.")
         st.slider("Confianza mínima", 0.05, 0.95, step=0.05, key="confianza",
                   help="Súbela si detecta cosas que no son frutos; bájala si se le pasan frutos.")
         st.slider("Solape máximo (NMS)", 0.1, 0.9, step=0.05, key="solape",
@@ -424,7 +501,7 @@ def ajustes():
 
     if BLOQ_HOJA:
         with st.expander("☁️ Google Sheets"):
-            st.success("🔒 Hoja conectada de forma segura.")
+            st.success("🔒 Hoja conectada de forma segura. Los datos de conexión no se muestran aquí.")
             st.toggle("Enviar automáticamente al guardar cada muestra", key="hoja_auto")
             if st.button("🔎 Probar conexión con la hoja", width="stretch"):
                 try:
@@ -441,8 +518,10 @@ def ajustes():
         st.text_input("Clases de bayas MADURAS", key="clases_madura")
 
     with st.expander("🌱 Parámetros de producción", expanded=True):
-        st.number_input("Unidades de muestreo por hectárea", min_value=1.0, step=500.0, key="unidades_ha")
-        st.number_input("Factor de corrección por oclusión", min_value=0.5, max_value=3.0, step=0.05, key="factor_oclusion")
+        st.number_input("Unidades de muestreo por hectárea", min_value=1.0, step=500.0, key="unidades_ha",
+                        help="Si cada foto es una planta: plantas por hectárea. Si es 1 m de hilera: metros de hilera por hectárea.")
+        st.number_input("Factor de corrección por oclusión", min_value=0.5, max_value=3.0, step=0.05, key="factor_oclusion",
+                        help="Frutos reales ÷ frutos detectados. Calcúlalo abajo con la calibración.")
         st.slider("Cuajado: flores que llegan a fruto", 0.0, 1.0, step=0.05, key="tasa_cuajado")
         st.number_input("Peso medio por baya (g)", min_value=0.1, step=0.1, key="peso_baya")
         st.button("↩️ Restablecer valores de ejemplo", on_click=restablecer_ajustes, width="stretch")
@@ -477,7 +556,8 @@ def ajustes():
                   width="stretch")
 
     with st.expander("🎯 Calibrar el factor de oclusión"):
-        st.caption("Cuenta a mano una planta o tramo y compara con lo que detecta la app.")
+        st.caption("Cuenta a mano una planta o tramo y compara con lo que detecta la app. "
+                   "Añade entre 10 y 30 pares y calcula el factor.")
         cc1, cc2 = st.columns(2)
         cc1.number_input("Conteo real (a mano)", min_value=0, step=1, key="cal_real")
         cc2.number_input("Conteo de la app", min_value=0, step=1, key="cal_det")
@@ -496,25 +576,19 @@ if avanzado:
     with tab_aj:
         ajustes()
 
-# Lectura de ajustes
+# Lectura de ajustes (normalizada)
 api_key = st.session_state.api_key
 model_id = st.session_state.model_id
 clases_flor = csv_lista(st.session_state.clases_flor)
 clases_verde = csv_lista(st.session_state.clases_verde)
 clases_madura = csv_lista(st.session_state.clases_madura)
 clases_baya = clases_verde + clases_madura
-NOMBRES = {c: "Flor" for c in clases_flor}
-NOMBRES.update({c: "Verde" for c in clases_verde})
-NOMBRES.update({c: "Madura" for c in clases_madura})
-COLORES_CLASE = {c: "#e879a6" for c in clases_flor}
-COLORES_CLASE.update({c: "#2f9e6e" for c in clases_verde})
-COLORES_CLASE.update({c: "#4b5cc4" for c in clases_madura})
 params = (st.session_state.unidades_ha, st.session_state.factor_oclusion,
           st.session_state.tasa_cuajado, st.session_state.peso_baya)
 
 
 # =====================================================================
-# CAPTURAR (100 % AUTOMÁTICO + UN SOLO BOTÓN DE CONFIRMACIÓN)
+# CAPTURAR (100 % AUTOMÁTICO + CÁMARA GRANDE + UN SOLO BOTÓN)
 # =====================================================================
 with tab_cap:
     if st.session_state.get("flash"):
@@ -524,9 +598,9 @@ with tab_cap:
     if not st.session_state.muestras:
         st.markdown(
             '<div class="inicio"><b>Cómo empezar</b><br>'
-            '1️⃣ Escribe el nombre del lote y elige la variedad.<br>'
-            '2️⃣ Toma una foto de la planta o del tramo.<br>'
-            '3️⃣ La app cuenta automáticamente y pulsas <b>Confirmar y guardar muestra</b>.</div>',
+            '1️⃣ Escribe el nombre del lote y elige la variedad.<br>2️⃣ Toma una foto o sube la imagen del arándano.<br>'
+            '3️⃣ Revisa el conteo automático y pulsa <b>Confirmar conteo y guardar muestra</b>.<br>'
+            '4️⃣ Repite en 20 puntos del lote y mira el resultado en <b>📊 Resumen</b>.</div>',
             unsafe_allow_html=True,
         )
 
@@ -534,7 +608,8 @@ with tab_cap:
     with st.container(border=True):
         st.markdown("**📍 Datos de la muestra**")
         c1, c2 = st.columns(2)
-        c1.text_input("Nombre del lote", key="lote_txt", help="Escribe el nombre de la zona del campo.")
+        c1.text_input("Nombre del lote", key="lote_txt", help="Escribe el nombre de la zona del campo. "
+                      "Se recuerda para las siguientes fotos.")
         variedad = c2.selectbox("Variedad", VARIEDADES)
         lote = st.session_state.lote_txt
         if lotes_exist:
@@ -559,26 +634,27 @@ with tab_cap:
 
     if avanzado:
         st.toggle("🔬 Alta precisión (mosaicos)", key="mosaicos",
-                  help="Analiza la foto en 4 partes para detectar bayas muy pequeñas.")
-
+                  help="Analiza la foto en 4 partes. Detecta mejor las bayas muy pequeñas o lejanas, "
+                       "pero tarda más y usa 4 consultas por foto.")
     if not (api_key and model_id):
-        st.error("⚠️ Falta configurar ROBOFLOW_API_KEY y ROBOFLOW_MODEL_ID en Streamlit → Secrets para el conteo automático.")
+        st.error("⚠️ Falta configurar ROBOFLOW_API_KEY y ROBOFLOW_MODEL_ID en Streamlit → Secrets.")
 
-    paso(1, "Toma la foto")
-    st.markdown(f'<div class="subt">Misma distancia (40–50 cm) y encuadre en todas las fotos: cada foto es una '
+    paso(1, "Foto del arándano")
+    st.markdown(f'<div class="subt">Misma distancia y encuadre en todas las fotos: cada foto es una '
                 f'unidad de muestreo ({unidad.lower()}).</div>', unsafe_allow_html=True)
 
     origen = st.radio(
-        "Modo de cámara",
-        ["📸 Cámara grande en vivo", "📱 Subir foto / Cámara nativa"],
+        "Elige una opción",
+        ["📸 Tomar foto", "🖼️ Subir imagen"],
         horizontal=True,
+        label_visibility="collapsed",
     )
 
-    if origen.startswith("📸"):
-        archivo = st.camera_input("Encuadra la planta y toca el botón grande para capturar", key=f"cam_{st.session_state.ver}")
+    if origen == "📸 Tomar foto":
+        archivo = st.camera_input("Tomar foto", key=f"cam_{st.session_state.ver}", label_visibility="collapsed")
     else:
-        archivo = st.file_uploader("Toca aquí para abrir cámara o galería", key=f"up_{st.session_state.ver}",
-                                   type=["jpg", "jpeg", "png", "webp", "heic"])
+        archivo = st.file_uploader("Subir imagen", key=f"up_{st.session_state.ver}",
+                                   type=["jpg", "jpeg", "png", "webp", "heic"], label_visibility="collapsed")
 
     flores = verdes = maduras = 0
     if archivo is not None:
@@ -587,73 +663,101 @@ with tab_cap:
         usar_mos = bool(st.session_state.mosaicos and avanzado)
         clave_analisis = (huella, usar_mos, st.session_state.confianza, st.session_state.solape)
 
-        # Solo ejecuta detección si cambió la foto o los parámetros (evita bloqueos al cambiar de pestaña)
         if st.session_state.get("firma_img") != clave_analisis:
             st.session_state.firma_img = clave_analisis
             st.session_state.pred = None
             st.session_state.error = None
             st.session_state.forzar = False
+            st.session_state.vista_jpeg = None
 
             if api_key and model_id:
-                with st.spinner("Contando flores y bayas automáticamente…"):
+                with st.spinner("Detectando flores y bayas automáticamente…" + (" (mosaicos)" if usar_mos else "")):
                     try:
                         img_c, pred_c, probs_c, gps_c = detectar_en_cache(
                             huella, datos, api_key, model_id,
                             st.session_state.confianza, st.session_state.solape, usar_mos
                         )
-                        st.session_state.img = img_c
                         st.session_state.problemas_foto = probs_c
                         st.session_state.gps = gps_c
                         st.session_state.pred = pred_c
                         st.session_state.consultas += (4 if usar_mos else 1)
+
+                        # Asigna etiquetas y colores respetando mayúsculas/minúsculas originales de Roboflow
+                        conteo_raw = nucleo.contar(pred_c)
+                        nombres_dyn = {}
+                        colores_dyn = {}
+                        for k_orig in conteo_raw:
+                            kl = k_orig.strip().lower()
+                            if kl in clases_flor:
+                                nombres_dyn[k_orig] = "Flor"
+                                colores_dyn[k_orig] = "#e879a6"
+                            elif kl in clases_madura:
+                                nombres_dyn[k_orig] = "Madura"
+                                colores_dyn[k_orig] = "#4b5cc4"
+                            else:
+                                nombres_dyn[k_orig] = "Verde"
+                                colores_dyn[k_orig] = "#2f9e6e"
+
+                        dibujo, _ = nucleo.dibujar(img_c, pred_c, colores_dyn, nombres_dyn, True)
+                        st.session_state.vista_jpeg = comprimir_vista_previa(dibujo)
+                        st.session_state.vista_sin_cajas = comprimir_vista_previa(img_c)
                     except Exception as e:
                         st.session_state.error = mensaje_error(e)
             else:
                 try:
-                    st.session_state.img = nucleo.preparar_imagen(io.BytesIO(datos), 1280)
+                    img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 960)
+                    st.session_state.vista_jpeg = comprimir_vista_previa(img_tmp)
                 except Exception:
-                    st.session_state.img = None
-                    st.session_state.error = "No se pudo leer el archivo de imagen."
+                    st.session_state.error = ("Ese archivo no parece una foto que pueda leer. Prueba con otra foto "
+                                              "o toma una nueva con la cámara.")
 
-        paso(2, "Resultado automático")
+        paso(2, "Resultado")
         problemas = st.session_state.get("problemas_foto") or []
         if problemas:
-            st.warning("📷 Aviso de calidad: la foto " + " y ".join(problemas) + ". Si el conteo se ve bajo, toma otra foto.")
+            st.warning("📷 La foto " + " y ".join(problemas) + ". Con una foto así el conteo puede variar. "
+                       "Si hace falta, toma otra foto.")
 
         if st.session_state.get("error"):
             st.error(st.session_state.error)
 
         pred = st.session_state.get("pred")
-        img = st.session_state.get("img")
+        vista_jpeg = st.session_state.get("vista_jpeg")
 
-        if img is not None:
-            if pred is not None:
-                if avanzado:
-                    t1, t2 = st.columns(2)
-                    mostrar_cajas = t1.toggle("Mostrar cajas", value=True)
-                    mostrar_nombres = t2.toggle("Verde o madura", value=True)
-                else:
-                    mostrar_cajas = mostrar_nombres = True
+        if api_key and model_id and (pred is not None or st.session_state.get("error")):
+            if st.button("🔄 Volver a analizar", width="stretch"):
+                st.session_state.firma_img = None
+                st.session_state.pred = None
+                st.session_state.error = None
+                st.rerun()
 
-                if mostrar_cajas:
-                    dibujo, _ = nucleo.dibujar(img, pred, COLORES_CLASE, NOMBRES, mostrar_nombres)
-                else:
-                    dibujo = img
-                st.image(dibujo, width="stretch")
-
-                conteo = nucleo.contar(pred)
-                flores = sum(v for k, v in conteo.items() if k in clases_flor)
-                verdes = sum(v for k, v in conteo.items() if k in clases_verde)
-                maduras = sum(v for k, v in conteo.items() if k in clases_madura)
-                sin_asignar = {k: v for k, v in conteo.items() if k not in clases_flor + clases_baya}
-                if not conteo:
-                    st.warning("No se detectaron frutos. Acércate a 40–50 cm o baja la confianza en ⚙️ Ajustes.")
-                if sin_asignar:
-                    st.info(f"Clases detectadas sin asignar: {sin_asignar}.")
+        if vista_jpeg is not None:
+            if pred is not None and avanzado:
+                mostrar_cajas = st.toggle("Mostrar cajas", value=True)
+                st.image(vista_jpeg if mostrar_cajas else st.session_state.get("vista_sin_cajas", vista_jpeg), width="stretch")
             else:
-                st.image(img, width="stretch")
+                st.image(vista_jpeg, width="stretch")
 
         if pred is not None:
+            conteo = nucleo.contar(pred)
+            sin_asignar = {}
+            for k, v in conteo.items():
+                kl = k.strip().lower()
+                if kl in clases_flor:
+                    flores += v
+                elif kl in clases_verde:
+                    verdes += v
+                elif kl in clases_madura:
+                    maduras += v
+                else:
+                    sin_asignar[k] = v
+
+            if not conteo:
+                st.warning("No se detectó nada. Prueba bajando la confianza mínima en ⚙️ Ajustes, "
+                           "o activa «Alta precisión».")
+            if sin_asignar:
+                st.info(f"Clases detectadas que no se suman: {sin_asignar}. "
+                        "Escribe esos nombres en ⚙️ Ajustes → Clases del modelo.")
+
             total_f = verdes + maduras
             if total_f > 0:
                 pct = maduras / total_f
@@ -670,7 +774,9 @@ with tab_cap:
             m2.metric("🟢 Verdes", int(verdes))
             m3.metric("🫐 Maduras", int(maduras))
 
-            # UN SOLO BOTÓN PARA CONFIRMAR Y GUARDAR EL CONTEO AUTOMÁTICO
+            if st.session_state.get("gps"):
+                st.caption("📍 Esta foto trae su ubicación y se guardará con la muestra.")
+
             if st.button("✅ Confirmar conteo y guardar muestra", type="primary", width="stretch"):
                 n = len(st.session_state.muestras) + 1
                 nueva = nucleo.sanear_muestra({
@@ -691,18 +797,22 @@ with tab_cap:
                 })
                 st.session_state.muestras.append(nueva)
                 st.session_state.ultimo_lote = nueva["lote"]
-                aviso = f"✅ Muestra {n} confirmada y guardada en «{nueva['lote']}»."
+                aviso = f"✅ Muestra {n} guardada ({int(flores)} flores, {int(verdes)} verdes, {int(maduras)} maduras) en «{nueva['lote']}». Toma la siguiente foto."
                 if hoja_configurada() and st.session_state.hoja_auto:
-                    with st.spinner("Enviando a Google Sheets…"):
+                    with st.spinner("Enviando a tu hoja…"):
                         texto_hoja, _ok = enviar_pendientes([nueva])
                     aviso += " " + texto_hoja
                 st.session_state.flash = aviso
-                st.session_state.ver += 1  # reinicia la cámara para la siguiente planta
+                st.session_state.ver += 1          # limpia la cámara para la próxima foto
                 st.session_state.firma_img = None
+                st.session_state.vista_jpeg = None
+                st.session_state.pred = None
                 st.rerun()
     else:
-        st.markdown('<div class="vacio"><div class="ico">📷</div>Usa la cámara grande de arriba para tomar la foto.</div>',
+        st.markdown('<div class="vacio"><div class="ico">📷</div>Toma una foto o sube una imagen para empezar.</div>',
                     unsafe_allow_html=True)
+    if st.session_state.consultas:
+        st.caption(f"🧾 Consultas a Roboflow en esta sesión: {st.session_state.consultas}")
 
 # =====================================================================
 # RESUMEN
@@ -743,7 +853,7 @@ with tab_res:
 
     if not todas:
         st.markdown('<div class="vacio"><div class="ico">🫐</div>Aún no hay muestras guardadas.<br>'
-                    'Ve a <b>📷 Capturar</b>, toma una foto y pulsa <b>Confirmar conteo</b>.</div>',
+                    'Ve a <b>📷 Capturar</b>, toma una foto y pulsa <b>Confirmar conteo y guardar muestra</b>.</div>',
                     unsafe_allow_html=True)
     else:
         lotes = sorted({m["lote"] for m in todas})
@@ -775,7 +885,8 @@ with tab_res:
             unsafe_allow_html=True,
         )
         if r["calidad"] == "Baja":
-            st.warning("Confianza baja: toma más muestras (idealmente 20 o más) y repártelas por todo el lote.")
+            st.warning("Confianza baja: toma más muestras (idealmente 20 o más) y repártelas por todo el lote. "
+                       "Si las muestras son muy distintas entre sí, la estimación también pierde fiabilidad.")
 
         k1, k2, k3 = st.columns(3)
         k1.metric("Muestras", n)
@@ -813,6 +924,7 @@ with tab_res:
         if len(fechas) >= 2:
             tabla_ev = pd.DataFrame(ev).pivot_table(index="fecha", columns="lote", values="madurez") * 100
             st.line_chart(tabla_ev)
+            st.caption("% de bayas maduras por día. Cuando la línea sube, la cosecha se acerca.")
         else:
             st.caption("Cuando tengas muestras de **dos o más días** verás aquí cómo avanza la madurez de cada lote.")
 
@@ -820,6 +932,8 @@ with tab_res:
         if con_gps:
             st.markdown("**📍 Dónde se tomaron las fotos**")
             st.map(pd.DataFrame([{"lat": m["lat"], "lon": m["lon"]} for m in con_gps]))
+            st.caption(f"{len(con_gps)} de {len(muestras)} muestras tienen ubicación. "
+                       "Las fotos de la galería la traen si la cámara tenía el GPS activado.")
 
         st.markdown("**📤 Compartir**")
         try:
@@ -828,11 +942,23 @@ with tab_res:
                                "informe_contablue.pdf", "application/pdf", width="stretch")
         except Exception:
             st.caption("No se pudo preparar el informe PDF en este momento.")
+        texto = (
+            f"ContaBlue · {sel} · {datetime.now():%d/%m/%Y}\n"
+            f"Muestras: {n}\n"
+            f"Flores por unidad: {r['flores_por_unidad']:.1f}\n"
+            f"Bayas por unidad: {r['bayas_por_unidad']:.1f}"
+            + (f" (madurez {r['pct_madurez']:.0%})" if r["pct_madurez"] is not None else "") + "\n"
+            f"Producción estimada: {r['kg_ha_total']:,.0f} kg/ha"
+            + (f" ± {r['margen']:,.0f}" if r["margen"] is not None else "") + "\n"
+            f"≈ {ton:,.2f} t en {area:g} ha · Confianza {r['calidad'].lower()}"
+        )
+        st.code(texto, language=None)
+        st.caption("Toca el icono de copiar y pégalo en WhatsApp o correo.")
 
         if st.button("↩️ Borrar la última muestra guardada", width="stretch"):
             st.session_state.muestras = st.session_state.muestras[:-1]
             st.session_state.ed_ver += 1
-            st.session_state.flash_res = "↩️ Se borró la última muestra."
+            st.session_state.flash_res = "↩️ Se borró la última muestra (si ya estaba en tu hoja de Google, sigue allí)."
             st.rerun()
 
     if avanzado and todas:
@@ -851,6 +977,8 @@ with tab_res:
                     "id": None, "bayas": None,
                 },
             )
+            st.caption("Edita los valores, o elimina filas con el icono de papelera, y pulsa guardar. "
+                       "Las filas borradas aquí no se borran de tu hoja de Google.")
             if st.button("💾 Guardar cambios de la tabla", width="stretch"):
                 originales = {m["id"]: m for m in todas}
                 nuevas = []
@@ -864,13 +992,20 @@ with tab_res:
                         m["lat"], m["lon"] = o.get("lat"), o.get("lon")
                     campos = ("lote", "variedad", "etapa", "etiqueta", "flores", "verdes", "maduras", "responsable", "nota")
                     if o is None or any(o.get(c) != m.get(c) for c in campos):
-                        m["sync"] = ""
+                        m["sync"] = ""        # cambió: hay que volver a enviarla
                     nuevas.append(m)
                 st.session_state.muestras = nuevas
                 st.session_state.ed_ver += 1
                 st.session_state.flash_res = "💾 Cambios guardados."
                 st.rerun()
 
+        st.markdown("**Guardar o restaurar tus datos**")
+        guardado_ok = nucleo.codificar_estado({"m": todas, "a": {k: st.session_state[k] for k in PERSISTENTES}}) is not None
+        if guardado_ok:
+            st.caption("💾 Tus muestras se **autoguardan en el enlace** de esta página: si el navegador se recarga, "
+                       "vuelven solas. Aun así, descarga el CSV como copia de seguridad.")
+        else:
+            st.warning("Tienes demasiadas muestras para el autoguardado del enlace. Descarga el CSV para no perderlas.")
         csv_bytes = pd.DataFrame(todas).to_csv(index=False).encode("utf-8-sig")
         d1, d2 = st.columns(2)
         d1.download_button("⬇️ Descargar CSV", csv_bytes, "contablue_muestras.csv", "text/csv", width="stretch")
@@ -880,10 +1015,28 @@ with tab_res:
             st.session_state.ed_ver += 1
             st.rerun()
 
+    if avanzado:
+        with st.expander("⬆️ Cargar muestras guardadas (CSV)"):
+            st.caption("Carga un CSV descargado antes de ContaBlue para continuar donde lo dejaste.")
+            sub = st.file_uploader("Archivo CSV de ContaBlue", type=["csv"], key="csv_in")
+            if sub is not None and st.button("Cargar muestras", width="stretch"):
+                try:
+                    dfi = pd.read_csv(sub)
+                    if not {"lote", "flores"}.issubset(dfi.columns):
+                        st.error("El archivo no tiene las columnas necesarias (lote, flores).")
+                    else:
+                        nuevas = [nucleo.sanear_muestra(f) for f in dfi.to_dict("records")]
+                        st.session_state.muestras.extend(nuevas)
+                        st.session_state.flash_res = f"⬆️ Se cargaron {len(nuevas)} muestras."
+                        st.rerun()
+                except Exception as e:
+                    st.error(f"No se pudo leer el archivo: {e}")
+
 # =====================================================================
-# GUÍA CON TARJETAS VISUALES Y CACHÉ (NO SE TRABA AL CAMBIAR DESDE FOTO)
+# GUÍA CON TARJETAS VISUALES Y CACHÉ
 # =====================================================================
 def tarjeta_guia(clave, titulo, texto, pie, foto_real=False):
+    """Muestra tarjeta visual + imagen cacheada de assets/mi_<clave>.jpg o de imagenes_guia.py."""
     st.markdown(
         f'<div class="tarjeta-campo"><div class="tc-tit">{titulo}</div><div class="tc-txt">{texto}</div></div>',
         unsafe_allow_html=True,
@@ -929,9 +1082,37 @@ with tab_guia:
     with st.expander("📱 Poner ContaBlue como icono en el celular"):
         st.markdown("**Android (Chrome):** menú ⋮ → **Instalar app**  \n"
                     "**iPhone (Safari):** Compartir ⬆️ → **Añadir a pantalla de inicio**")
+        st.caption("Si tarda en abrir, la app estaba dormida: espera unos 30 segundos.")
     with st.expander("📍 Cuántas fotos hacer"):
-        st.markdown(f"Al menos **{MUESTRAS_META} por lote**, repartidas por bordes, centro y zonas altas y bajas.")
+        st.markdown(f"Al menos **{MUESTRAS_META} por lote** (con menos de 10 el resultado no es fiable), "
+                    "repartidas por todo el lote: bordes, centro, zonas altas y bajas.")
     with st.expander("💾 Guardar en Excel o Google Sheets"):
         st.markdown("📊 **Excel:** en **Resumen** pulsa **Descargar Excel**.  \n"
                     "☁️ **Google Sheets:** si está conectado, cada muestra se envía sola.")
+        st.caption("Sin internet, la muestra queda pendiente y la envías después desde Resumen.")
+    with st.expander("🎯 Calibrar y cómo se calcula (avanzado)"):
+        st.markdown(
+            "**Calibrar:** cuenta a mano 10–30 plantas, compáralas con lo que detecta la app y usa "
+            "**⚙️ Ajustes → Calibrar**.\n\n"
+            "**Fórmula:** `kg/ha = (bayas + flores × cuajado) × oclusión × unidades por ha × peso por baya`. "
+            "Se promedian las muestras y se da un margen de error del 95 %."
+        )
+    with st.expander("🔒 Privacidad"):
+        st.markdown("Las **fotos no se guardan**. Tus conteos quedan en el enlace de la página y en tu CSV, Excel "
+                    "u hoja. La API key va solo en los *Secrets* de Streamlit.")
     st.caption("ContaBlue · los resultados son estimaciones, contrástalos con tu cosecha real.")
+
+# =====================================================================
+# Autoguardado en el enlace (se ejecuta al final de cada pasada)
+# =====================================================================
+try:
+    hay_cambios = any(st.session_state[k] != DEFECTOS[k] for k in PERSISTENTES)
+    if st.session_state.muestras or hay_cambios:
+        cod = nucleo.codificar_estado({"m": st.session_state.muestras,
+                                       "a": {k: st.session_state[k] for k in PERSISTENTES}})
+        if cod is not None and st.query_params.get("d") != cod:
+            st.query_params["d"] = cod
+    elif "d" in st.query_params:
+        del st.query_params["d"]
+except Exception:
+    pass

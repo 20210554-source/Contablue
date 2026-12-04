@@ -37,19 +37,19 @@ def obtener_imagen_guia_cache(clave: str):
     return imagenes_guia.imagen_guia(clave)
 
 
-def comprimir_vista_previa(img: Image.Image, max_lado: int = 800) -> bytes:
-    """Convierte la imagen a JPEG ligero para que el celular responda rápido."""
+def comprimir_vista_previa(img: Image.Image, max_lado: int = 1280) -> bytes:
+    """Convierte la imagen a JPEG nítido y ligero para el celular."""
     copia = img.copy()
     copia.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
-    copia.convert("RGB").save(buf, format="JPEG", quality=80, optimize=True)
+    copia.convert("RGB").save(buf, format="JPEG", quality=92, optimize=True)
     return buf.getvalue()
 
 
 @st.cache_data(show_spinner=False, max_entries=30)
 def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str,
                       confianza: float, solape: float, usar_mos: bool):
-    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 1280 if usar_mos else 960)
+    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 1600 if usar_mos else 1280)
     problemas = nucleo.calidad_foto(img)
     gps = nucleo.gps_exif(datos_img)
 
@@ -61,7 +61,7 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
 
 
 # =====================================================================
-# Estilo (paleta arándano + Modo Sol + cámara móvil + galería limpia)
+# Estilo (paleta arándano + Modo Sol + cámara vertical nítida)
 # =====================================================================
 st.session_state.setdefault("modo_sol", False)
 
@@ -96,20 +96,29 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.6rem;
   font-size: 1.05rem !important; border: 2.5px solid #0f172a !important; }
 
-/* Cámara vertical de celular sin recortes ni barras cortadas */
-[data-testid="stCameraInput"] { width: 100% !important; }
-[data-testid="stCameraInput"] > div { width: 100% !important; }
+/* Cámara vertical amplia como pantalla de celular */
+[data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
+[data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; overflow: hidden !important; border-radius: 20px !important; }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: auto !important; min-height: 360px !important;
-  max-height: 68vh !important; aspect-ratio: 3 / 4 !important;
+  width: 100% !important; height: 72vh !important; min-height: 520px !important; max-height: 78vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 3px solid #0f172a !important; display: block !important;
 }
-[data-testid="stCameraInput"] button {
-  width: 100% !important; min-height: 3.5rem !important; border-radius: 16px !important;
+[data-testid="stCameraInput"] button:not([title*="Switch"]):not([aria-label*="Switch"]):not([data-cam-switch="1"]) {
+  width: 100% !important; min-height: 3.6rem !important; border-radius: 16px !important;
   font-weight: 900 !important; border: 2.5px solid #0f172a !important;
   margin-top: 0.5rem !important;
+}
+[data-testid="stCameraInput"] button[title*="Switch"],
+[data-testid="stCameraInput"] button[aria-label*="Switch"],
+[data-testid="stCameraInput"] button[data-cam-switch="1"] {
+  position: absolute !important; top: 10px !important; right: 10px !important;
+  width: auto !important; min-width: 0 !important; min-height: 2.3rem !important;
+  padding: 0.25rem 0.7rem !important; border-radius: 12px !important;
+  margin-top: 0 !important; z-index: 20 !important;
+  background: rgba(15, 23, 42, 0.85) !important; color: #ffffff !important;
+  border: 2px solid #ffffff !important; font-size: 0.88rem !important; font-weight: 800 !important;
 }
 
 /* Galería limpia: sin marco punteado redundante ni textos dobles */
@@ -197,19 +206,28 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.3rem;
   font-size: 0.98rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* Cámara vertical de celular sin recortes ni barras cortadas */
-[data-testid="stCameraInput"] { width: 100% !important; }
-[data-testid="stCameraInput"] > div { width: 100% !important; }
+/* Cámara vertical amplia como pantalla de celular */
+[data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
+[data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; overflow: hidden !important; border-radius: 20px !important; }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: auto !important; min-height: 360px !important;
-  max-height: 68vh !important; aspect-ratio: 3 / 4 !important;
+  width: 100% !important; height: 72vh !important; min-height: 520px !important; max-height: 78vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 2px solid #4b5cc4 !important; display: block !important;
 }
-[data-testid="stCameraInput"] button {
+[data-testid="stCameraInput"] button:not([title*="Switch"]):not([aria-label*="Switch"]):not([data-cam-switch="1"]) {
   width: 100% !important; min-height: 3.4rem !important; border-radius: 14px !important;
   font-weight: 700 !important; margin-top: 0.5rem !important;
+}
+[data-testid="stCameraInput"] button[title*="Switch"],
+[data-testid="stCameraInput"] button[aria-label*="Switch"],
+[data-testid="stCameraInput"] button[data-cam-switch="1"] {
+  position: absolute !important; top: 10px !important; right: 10px !important;
+  width: auto !important; min-width: 0 !important; min-height: 2.3rem !important;
+  padding: 0.25rem 0.7rem !important; border-radius: 12px !important;
+  margin-top: 0 !important; z-index: 20 !important;
+  background: rgba(27, 31, 75, 0.85) !important; color: #ffffff !important;
+  border: 1.5px solid #ffffff !important; font-size: 0.88rem !important; font-weight: 700 !important;
 }
 
 /* Galería limpia: sin marco punteado redundante ni textos dobles */
@@ -259,21 +277,37 @@ img { border-radius: 16px; }
         unsafe_allow_html=True,
     )
 
-# Traduce textos internos de la cámara ("Take Photo", "Clear photo") al español
+# Traduce textos internos de la cámara al español y ubica el botón de cambiar cámara dentro del visor
 components.html(
     """
 <script>
 (function() {
   const traducciones = {
     "take photo": "📸 Tomar foto",
-    "clear photo": "🗑️ Borrar foto"
+    "clear photo": "🗑️ Borrar foto",
+    "switch camera": "🔄 Cambiar cámara"
   };
   function aplicarTraduccion() {
     const doc = window.parent.document;
     doc.querySelectorAll('[data-testid="stCameraInput"] button').forEach((btn) => {
-      const txt = (btn.innerText || btn.textContent || "").trim().toLowerCase();
-      if (traducciones[txt]) {
-        btn.textContent = traducciones[txt];
+      const aria = (btn.getAttribute("aria-label") || "").toLowerCase();
+      const title = (btn.getAttribute("title") || "").toLowerCase();
+      const rawTxt = (btn.innerText || btn.textContent || "").trim();
+      const lowTxt = rawTxt.toLowerCase();
+
+      const esSwitch = aria.includes("switch") || title.includes("switch") || lowTxt.includes("switch") || btn.dataset.camSwitch === "1";
+      if (esSwitch) {
+        btn.dataset.camSwitch = "1";
+        btn.setAttribute("aria-label", "Cambiar cámara");
+        btn.setAttribute("title", "Cambiar cámara");
+        if (rawTxt !== "🔄 Cambiar cámara") {
+          btn.textContent = "🔄 Cambiar cámara";
+        }
+        return;
+      }
+
+      if (traducciones[lowTxt] && rawTxt !== traducciones[lowTxt]) {
+        btn.textContent = traducciones[lowTxt];
       }
     });
   }
@@ -628,7 +662,7 @@ if sec == "capturar":
                         st.session_state.error = mensaje_error(e)
             else:
                 try:
-                    img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 960)
+                    img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 1280)
                     st.session_state.vista_jpeg = comprimir_vista_previa(img_tmp)
                 except Exception:
                     st.session_state.error = "No se pudo leer ese archivo. Prueba con otra imagen."

@@ -8,7 +8,7 @@ from datetime import datetime
 
 import pandas as pd
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageFilter
 
 import nucleo
 
@@ -37,11 +37,14 @@ def obtener_imagen_guia_cache(clave: str):
 
 
 def comprimir_vista_previa(img: Image.Image, max_lado: int = 2560) -> bytes:
-    """Convierte la imagen a JPEG de máxima nitidez sin comprimir en exceso."""
+    """Convierte la imagen a JPEG de alta nitidez con realce suave de bordes."""
     copia = img.copy()
     copia.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
+    rgb = copia.convert("RGB").filter(
+        ImageFilter.UnsharpMask(radius=1.2, percent=130, threshold=3)
+    )
     buf = io.BytesIO()
-    copia.convert("RGB").save(buf, format="JPEG", quality=98, subsampling=0)
+    rgb.save(buf, format="JPEG", quality=98, subsampling=0)
     return buf.getvalue()
 
 
@@ -60,7 +63,7 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
 
 
 # =====================================================================
-# Estilo (paleta arándano + Modo Sol + tamaños proporcionados)
+# Estilo (paleta arándano + Modo Sol + obturador circular)
 # =====================================================================
 st.session_state.setdefault("modo_sol", False)
 
@@ -95,22 +98,31 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.6rem;
   font-size: 1.05rem !important; border: 2.5px solid #0f172a !important; }
 
-/* Visor vertical alto y amplio */
+/* Visor vertical con obturador circular limpio */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
 [data-testid="stCameraInput"] > div {
-  position: relative !important; width: 100% !important; min-height: 500px !important;
+  position: relative !important; width: 100% !important;
   overflow: hidden !important; border-radius: 20px !important;
 }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 68vh !important; min-height: 500px !important; max-height: 76vh !important;
+  width: 100% !important; height: 64vh !important; min-height: 440px !important; max-height: 72vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 3px solid #0f172a !important; display: block !important;
 }
-[data-testid="stCameraInput"] button {
-  width: 100% !important; min-height: 3.6rem !important; border-radius: 16px !important;
-  font-weight: 900 !important; border: 2.5px solid #0f172a !important;
-  margin-top: 0.5rem !important;
+[data-testid="stCameraInput"] [data-testid="stBaseButton-primary"],
+[data-testid="stCameraInput"] button[kind="primary"] {
+  width: 68px !important; height: 68px !important; min-width: 68px !important; min-height: 68px !important;
+  border-radius: 50% !important; padding: 0 !important;
+  margin: 0.65rem auto 0.2rem auto !important; display: flex !important;
+  align-items: center !important; justify-content: center !important;
+  background: #ffffff !important; color: #0f172a !important;
+  border: 4px solid #0f172a !important; box-shadow: 0 0 0 3px #ffffff !important;
+  font-size: 0 !important;
+}
+[data-testid="stCameraInput"] [data-testid="stBaseButton-primary"]::after,
+[data-testid="stCameraInput"] button[kind="primary"]::after {
+  content: "●"; font-size: 1.5rem; line-height: 1; color: #0f172a;
 }
 [data-testid="stCameraInput"] [data-testid="stBaseButton-secondary"],
 [data-testid="stCameraInput"] button[kind="secondary"] {
@@ -214,21 +226,31 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.3rem;
   font-size: 0.98rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* Visor vertical alto y amplio */
+/* Visor vertical con obturador circular limpio */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
 [data-testid="stCameraInput"] > div {
-  position: relative !important; width: 100% !important; min-height: 500px !important;
+  position: relative !important; width: 100% !important;
   overflow: hidden !important; border-radius: 20px !important;
 }
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 68vh !important; min-height: 500px !important; max-height: 76vh !important;
+  width: 100% !important; height: 64vh !important; min-height: 440px !important; max-height: 72vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 2px solid #4b5cc4 !important; display: block !important;
 }
-[data-testid="stCameraInput"] button {
-  width: 100% !important; min-height: 3.4rem !important; border-radius: 14px !important;
-  font-weight: 700 !important; margin-top: 0.5rem !important;
+[data-testid="stCameraInput"] [data-testid="stBaseButton-primary"],
+[data-testid="stCameraInput"] button[kind="primary"] {
+  width: 68px !important; height: 68px !important; min-width: 68px !important; min-height: 68px !important;
+  border-radius: 50% !important; padding: 0 !important;
+  margin: 0.65rem auto 0.2rem auto !important; display: flex !important;
+  align-items: center !important; justify-content: center !important;
+  background: #ffffff !important; color: #1b1f4b !important;
+  border: 4px solid #4b5cc4 !important; box-shadow: 0 4px 14px rgba(27, 31, 75, 0.25) !important;
+  font-size: 0 !important;
+}
+[data-testid="stCameraInput"] [data-testid="stBaseButton-primary"]::after,
+[data-testid="stCameraInput"] button[kind="primary"]::after {
+  content: "●"; font-size: 1.5rem; line-height: 1; color: #1b1f4b;
 }
 [data-testid="stCameraInput"] [data-testid="stBaseButton-secondary"],
 [data-testid="stCameraInput"] button[kind="secondary"] {
@@ -522,7 +544,7 @@ if sec == "capturar":
         st.markdown(
             '<div class="inicio"><b>Cómo empezar</b><br>'
             '1️⃣ Escribe el nombre del lote y elige la variedad.<br>'
-            '2️⃣ Usa <b>📷 Tomar foto</b> o <b>🖼️ Subir imagen</b>.<br>'
+            '2️⃣ Pulsa el círculo para capturar o usa <b>🖼️ Subir imagen</b> con la cámara del celular.<br>'
             '3️⃣ Revisa el conteo y pulsa <b>Confirmar conteo y guardar muestra</b>.<br>'
             '4️⃣ Repite en 20 puntos del lote y mira el resultado en <b>📊 Resumen</b>.</div>',
             unsafe_allow_html=True,

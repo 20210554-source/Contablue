@@ -36,12 +36,12 @@ def obtener_imagen_guia_cache(clave: str):
     return imagenes_guia.imagen_guia(clave)
 
 
-def comprimir_vista_previa(img: Image.Image, max_lado: int = 850) -> bytes:
+def comprimir_vista_previa(img: Image.Image, max_lado: int = 900) -> bytes:
     """Convierte la imagen dibujada a JPEG ligero para que el celular no se ponga lento."""
     copia = img.copy()
     copia.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
-    copia.convert("RGB").save(buf, format="JPEG", quality=82, optimize=True)
+    copia.convert("RGB").save(buf, format="JPEG", quality=85, optimize=True)
     return buf.getvalue()
 
 
@@ -61,10 +61,111 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
 
 
 # =====================================================================
-# Estilo (paleta arándano, cámara vertical alta, obturador circular y español)
+# Estilo (paleta arándano + Modo Sol + botones grandes en español)
 # =====================================================================
-st.markdown(
-    """
+st.session_state.setdefault("modo_sol", False)
+
+if st.session_state.modo_sol:
+    st.markdown(
+        """
+<style>
+.block-container { padding-top: 0.8rem; padding-bottom: 3rem; max-width: 860px; }
+footer { visibility: hidden; }
+.stApp { background-color: #ffffff; color: #000000; }
+
+/* ---------- Cabecera Modo Sol ---------- */
+.hero { position: relative; overflow: hidden; color: #ffffff;
+  background: #0f172a; border: 3px solid #000000;
+  padding: 1.3rem; border-radius: 20px; margin-bottom: 0.8rem; }
+.hero .titulo { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.5px; line-height: 1.05; }
+.hero .sub { opacity: 1; margin-top: 0.4rem; font-size: 1.08rem; font-weight: 600; }
+.hero .chips { margin-top: 0.8rem; }
+.hero .chip { display: inline-block; background: #1e293b; border: 1.5px solid #ffffff; border-radius: 999px;
+  padding: 0.22rem 0.75rem; font-size: 0.9rem; font-weight: 700; margin: 0 0.3rem 0.3rem 0; }
+.bola { display: none; }
+
+/* ---------- Pestañas grandes ---------- */
+.stTabs [data-baseweb="tab-list"] { gap: 0.45rem; overflow-x: auto; padding-bottom: 0.3rem; }
+.stTabs [data-baseweb="tab"] { background: #ffffff; border: 2.5px solid #0f172a; border-radius: 16px;
+  padding: 0.7rem 1.15rem; height: auto; white-space: nowrap; color: #0f172a; font-weight: 800; font-size: 1.05rem; }
+.stTabs [aria-selected="true"] { background: #0f172a; color: #ffffff !important; border-color: #0f172a; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
+
+/* ---------- Secciones ---------- */
+.paso { display: flex; align-items: center; gap: 0.6rem; margin: 1.2rem 0 0.4rem 0;
+  font-size: 1.3rem; font-weight: 900; color: #000000; }
+.paso .num { background: #0f172a; color: #fff; width: 2rem; height: 2rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+.subt { color: #1e293b; font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+
+/* ---------- Tarjetas y botones ---------- */
+[data-testid="stMetric"] { background: #ffffff; border: 2.5px solid #0f172a; border-radius: 18px; padding: 0.9rem 1rem; }
+[data-testid="stMetricLabel"] { color: #0f172a; font-weight: 800; font-size: 1rem; }
+[data-testid="stMetricValue"] { color: #000000; font-weight: 900; font-size: 1.9rem; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; border: 2.5px solid #0f172a !important; }
+.stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 4rem;
+  font-size: 1.15rem !important; border: 2.5px solid #0f172a !important; }
+
+/* ---------- Captura nativa en español ---------- */
+[data-testid="stFileUploader"] section {
+  border: 3.5px dashed #0f172a !important; border-radius: 22px !important;
+  padding: 2.2rem 1.2rem !important; min-height: 210px !important; background: #f8fafc !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] > div > span,
+[data-testid="stFileUploaderDropzoneInstructions"] > div > small {
+  font-size: 0 !important; color: transparent !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] > div > span::before {
+  content: "Toca aquí para abrir la cámara en vertical o elegir foto";
+  font-size: 1.15rem !important; font-weight: 900 !important; color: #000000 !important; display: block;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] > div > small::before {
+  content: "Usa la cámara de tu celular con enfoque nítido o elige de la galería";
+  font-size: 0.95rem !important; font-weight: 700 !important; color: #1e293b !important; display: block; margin-top: 0.3rem;
+}
+[data-testid="stFileUploader"] section button {
+  font-size: 0 !important; color: transparent !important; min-height: 4.2rem !important;
+  border-radius: 16px !important; border: 2.5px solid #0f172a !important; margin-top: 0.6rem !important;
+}
+[data-testid="stFileUploader"] section button::after {
+  content: "📸 Abrir cámara / Galería"; font-size: 1.18rem !important; font-weight: 900 !important; color: #000000 !important;
+}
+
+img { border-radius: 16px; border: 2px solid #0f172a; }
+
+@media (max-width: 640px) {
+  [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.5rem !important; }
+  [data-testid="stColumn"], [data-testid="column"] { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
+  [data-testid="stMetric"] { padding: 0.65rem; }
+  [data-testid="stMetricValue"] { font-size: 1.55rem; }
+}
+
+.estado { border-radius: 14px; padding: 0.75rem 1rem; font-weight: 900; font-size: 1.05rem;
+  margin: 0.5rem 0 0.7rem 0; color: #fff; border: 2px solid #000; }
+.estado.madura { background: #1d4ed8; } .estado.verde { background: #15803d; } .estado.mezcla { background: #6d28d9; }
+.resultado { color: #fff; border-radius: 22px; padding: 1.4rem 1.5rem; margin: 0.8rem 0;
+  background: #0f172a; border: 3px solid #000000; }
+.resultado .etq { font-size: 1.05rem; font-weight: 700; }
+.resultado .valor { font-size: 2.8rem; font-weight: 900; line-height: 1.1; }
+.resultado .margen { font-size: 1.05rem; font-weight: 700; margin-top: 0.15rem; }
+.resultado .det { font-size: 0.98rem; font-weight: 600; margin-top: 0.5rem; }
+.resultado .ton { margin-top: 0.7rem; padding-top: 0.6rem; border-top: 2px solid rgba(255,255,255,0.4);
+  font-size: 1.15rem; font-weight: 900; }
+.badge { display: inline-block; border-radius: 999px; padding: 0.18rem 0.85rem; font-size: 0.88rem;
+  font-weight: 800; color: #fff; margin-left: 0.5rem; vertical-align: middle; }
+.badge.alta { background: #15803d; } .badge.media { background: #b45309; } .badge.baja { background: #b91c1c; }
+.vacio { text-align: center; padding: 2rem 1rem; color: #0f172a; font-weight: 700; background: #f8fafc;
+  border: 2.5px dashed #0f172a; border-radius: 20px; }
+.vacio .ico { font-size: 2.6rem; }
+.inicio { background: #f8fafc; border: 2px solid #0f172a; border-left: 8px solid #0f172a; border-radius: 16px;
+  padding: 1rem 1.1rem; margin-bottom: 0.8rem; color: #000000; font-size: 1rem; }
+</style>
+""",
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        """
 <style>
 .block-container { padding-top: 1rem; padding-bottom: 3rem; max-width: 860px; }
 footer { visibility: hidden; }
@@ -108,120 +209,34 @@ footer { visibility: hidden; }
 [data-testid="stMetricLabel"] { color: #5b6190; }
 [data-testid="stMetricValue"] { color: #1b1f4b; font-weight: 800; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; box-shadow: 0 2px 10px rgba(27, 31, 75, 0.05); }
-.stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.3rem;
-  font-size: 1.02rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
+.stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.4rem;
+  font-size: 1.05rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* ---------- Cámara más alta verticalmente + botón circular pequeño ---------- */
-[data-testid="stCameraInput"] {
-  width: 100% !important;
-  border: 2px solid #4b5cc4;
-  border-radius: 22px;
-  padding: 0.45rem 0.45rem 0.75rem 0.45rem;
-  background: #f8f9ff;
-  text-align: center;
-}
-[data-testid="stCameraInput"] > div {
-  position: relative !important;
-  width: 100% !important;
-}
-[data-testid="stCameraInput"] video,
-[data-testid="stCameraInput"] img {
-  width: 100% !important;
-  height: 560px !important;
-  min-height: 540px !important;
-  max-height: 75vh !important;
-  object-fit: cover !important;
-  border-radius: 18px !important;
-  display: block !important;
-}
-/* Convierte "Take Photo" en un botón circular tipo obturador sin texto en inglés */
-[data-testid="stCameraInput"] > div > button {
-  width: 68px !important;
-  height: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
-  min-height: 68px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  background: #ffffff !important;
-  border: 5px solid #4b5cc4 !important;
-  box-shadow: 0 4px 14px rgba(27, 31, 75, 0.35), inset 0 0 0 4px #eef1ff !important;
-  color: transparent !important;
-  font-size: 0 !important;
-  line-height: 0 !important;
-  overflow: hidden !important;
-  margin: -42px auto 0 auto !important;
-  position: relative !important;
-  z-index: 10 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-}
-[data-testid="stCameraInput"] > div > button::after {
-  content: "📸";
-  font-size: 1.55rem !important;
-  line-height: 1 !important;
-  color: #1b1f4b !important;
-}
-[data-testid="stCameraInput"] > div > button:active {
-  transform: scale(0.93);
-  background: #dfe3f5 !important;
-}
-/* Mantiene pequeño y arriba a la derecha el botón de cambiar cámara frontal/trasera */
-[data-testid="stCameraInput"] button[title*="Switch"],
-[data-testid="stCameraInput"] button[aria-label*="Switch"] {
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  min-height: 42px !important;
-  border-radius: 50% !important;
-  margin: 0 !important;
-  font-size: 1rem !important;
-  color: inherit !important;
-}
-[data-testid="stCameraInput"] button[title*="Switch"]::after,
-[data-testid="stCameraInput"] button[aria-label*="Switch"]::after {
-  content: none !important;
-}
-
-/* ---------- Subir imagen completamente en español ---------- */
+/* ---------- Captura nativa en español (cámara vertical + enfoque real) ---------- */
 [data-testid="stFileUploader"] section {
-  border: 2px dashed #4b5cc4 !important;
-  border-radius: 18px !important;
-  padding: 1.6rem 1rem !important;
-  background: #f8f9ff !important;
+  border: 2.5px dashed #4b5cc4 !important; border-radius: 22px !important;
+  padding: 2.2rem 1.2rem !important; min-height: 200px !important; background: #f8f9ff !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > span,
 [data-testid="stFileUploaderDropzoneInstructions"] > div > small {
-  font-size: 0 !important;
-  color: transparent !important;
+  font-size: 0 !important; color: transparent !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > span::before {
-  content: "Toca aquí para elegir una foto de tu galería";
-  font-size: 1rem !important;
-  font-weight: 700 !important;
-  color: #1b1f4b !important;
-  display: block;
+  content: "Toca aquí para abrir la cámara en vertical o elegir foto";
+  font-size: 1.1rem !important; font-weight: 800 !important; color: #1b1f4b !important; display: block;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] > div > small::before {
-  content: "Formatos: JPG, PNG, WEBP o HEIC";
-  font-size: 0.84rem !important;
-  color: #5b6190 !important;
-  display: block;
+  content: "Usa la cámara de tu celular con enfoque nítido o elige de la galería";
+  font-size: 0.9rem !important; color: #5b6190 !important; display: block; margin-top: 0.3rem;
 }
 [data-testid="stFileUploader"] section button {
-  font-size: 0 !important;
-  color: transparent !important;
-  min-height: 3.1rem !important;
-  border-radius: 12px !important;
+  font-size: 0 !important; color: transparent !important; min-height: 4rem !important;
+  border-radius: 14px !important; margin-top: 0.6rem !important;
 }
 [data-testid="stFileUploader"] section button::after {
-  content: "📂 Elegir imagen";
-  font-size: 1rem !important;
-  font-weight: 700 !important;
-  color: #1b1f4b !important;
+  content: "📸 Abrir cámara / Galería"; font-size: 1.12rem !important; font-weight: 800 !important; color: #1b1f4b !important;
 }
+
 img { border-radius: 16px; }
 
 /* En celular las columnas de métricas se quedan lado a lado (no se apilan) */
@@ -231,11 +246,6 @@ img { border-radius: 16px; }
   [data-testid="stMetric"] { padding: 0.65rem; }
   [data-testid="stMetricValue"] { font-size: 1.45rem; }
   .hero .titulo { font-size: 1.9rem; } .hero .sub { max-width: 100%; }
-  [data-testid="stCameraInput"] video,
-  [data-testid="stCameraInput"] img {
-    height: 530px !important;
-    min-height: 520px !important;
-  }
 }
 
 /* ---------- Estado de madurez y resultado ---------- */
@@ -259,8 +269,8 @@ img { border-radius: 16px; }
   padding: 0.9rem 1.1rem; margin-bottom: 0.8rem; color: #1b1f4b; }
 </style>
 """,
-    unsafe_allow_html=True,
-)
+        unsafe_allow_html=True,
+    )
 
 
 def paso(numero, texto):
@@ -413,7 +423,7 @@ def restablecer_ajustes():
 
 
 # =====================================================================
-# Cabecera y pestañas
+# Cabecera + Modo Sol (Campo) + Modo Avanzado
 # =====================================================================
 n_total = len(st.session_state.muestras)
 chip_guardado = '<span class="chip">💾 Autoguardado</span>' if n_total else ""
@@ -430,10 +440,20 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
-avanzado = st.toggle(
-    "Modo avanzado (calibración, edición y opciones técnicas)", key="avanzado",
-    help="En el campo basta con el modo simple. Actívalo para calibrar o editar muestras."
-)
+
+c_sol, c_av = st.columns(2)
+with c_sol:
+    lbl_sol = "☀️ Modo Sol: ACTIVADO" if st.session_state.modo_sol else "☀️ Activar Modo Sol (Campo)"
+    if st.button(lbl_sol, width="stretch", help="Aumenta el contraste y tamaño para leer bajo el sol."):
+        st.session_state.modo_sol = not st.session_state.modo_sol
+        st.rerun()
+with c_av:
+    lbl_av = "⚙️ Modo: Avanzado" if st.session_state.avanzado else "🌱 Modo: Simple (Campo)"
+    if st.button(lbl_av, width="stretch", help="Cambia entre vista simple y vista avanzada con calibración."):
+        st.session_state.avanzado = not st.session_state.avanzado
+        st.rerun()
+
+avanzado = st.session_state.avanzado
 
 if avanzado:
     tab_cap, tab_res, tab_aj, tab_guia = st.tabs(["📷 Capturar", "📊 Resumen", "⚙️ Ajustes", "📖 Guía"])
@@ -561,7 +581,7 @@ params = (st.session_state.unidades_ha, st.session_state.factor_oclusion,
 
 
 # =====================================================================
-# CAPTURAR (100 % AUTOMÁTICO + CÁMARA VERTICAL ALTA + OBTURADOR CIRCULAR)
+# CAPTURAR (CÁMARA NATIVA VERTICAL CON ENFOQUE REAL + CONTEO AUTOMÁTICO)
 # =====================================================================
 with tab_cap:
     if st.session_state.get("flash"):
@@ -571,7 +591,7 @@ with tab_cap:
     if not st.session_state.muestras:
         st.markdown(
             '<div class="inicio"><b>Cómo empezar</b><br>'
-            '1️⃣ Escribe el nombre del lote y elige la variedad.<br>2️⃣ Toma una foto o sube la imagen del arándano.<br>'
+            '1️⃣ Escribe el nombre del lote y elige la variedad.<br>2️⃣ Toca el botón para tomar la foto en vertical con tu cámara.<br>'
             '3️⃣ Revisa el conteo y pulsa <b>Confirmar conteo y guardar muestra</b>.<br>'
             '4️⃣ Repite en 20 puntos del lote y mira el resultado en <b>📊 Resumen</b>.</div>',
             unsafe_allow_html=True,
@@ -614,34 +634,27 @@ with tab_cap:
         st.error("⚠️ Falta configurar ROBOFLOW_API_KEY y ROBOFLOW_MODEL_ID en Streamlit → Secrets.")
 
     paso(1, "Foto del arándano")
-    st.markdown(f'<div class="subt">Misma distancia y encuadre en todas las fotos: cada foto es una '
+    st.markdown(f'<div class="subt">Misma distancia (40–50 cm) y encuadre vertical en todas las fotos: cada foto es una '
                 f'unidad de muestreo ({unidad.lower()}).</div>', unsafe_allow_html=True)
 
-    origen = st.radio(
-        "Elige una opción",
-        ["📸 Tomar foto", "🖼️ Subir imagen"],
-        horizontal=True,
-        label_visibility="collapsed",
-    )
-
-    if origen == "📸 Tomar foto":
-        # Muestra la cámara en vivo cuando aún no hay foto; cuando ya se tomó, muestra botón en español para repetir
-        if st.session_state.get("vista_jpeg") is None:
-            archivo = st.camera_input("Tomar foto", key=f"cam_{st.session_state.ver}", label_visibility="collapsed")
-            st.caption("Toca el botón circular 📸 para capturar la foto.")
-        else:
-            archivo = st.session_state.get("_archivo_cache")
-            if st.button("🔄 Tomar otra foto", width="stretch"):
-                st.session_state.ver += 1
-                st.session_state.firma_img = None
-                st.session_state.vista_jpeg = None
-                st.session_state.pred = None
-                st.session_state.error = None
-                st.session_state._archivo_cache = None
-                st.rerun()
+    # Usa el selector nativo del celular: abre la cámara en pantalla completa vertical con enfoque automático y HDR
+    if st.session_state.get("vista_jpeg") is None:
+        archivo = st.file_uploader(
+            "Tomar foto o subir imagen",
+            key=f"up_{st.session_state.ver}",
+            type=["jpg", "jpeg", "png", "webp", "heic"],
+            label_visibility="collapsed",
+        )
     else:
-        archivo = st.file_uploader("Subir imagen", key=f"up_{st.session_state.ver}",
-                                   type=["jpg", "jpeg", "png", "webp", "heic"], label_visibility="collapsed")
+        archivo = st.session_state.get("_archivo_cache")
+        if st.button("🔄 Tomar otra foto o cambiar imagen", width="stretch"):
+            st.session_state.ver += 1
+            st.session_state.firma_img = None
+            st.session_state.vista_jpeg = None
+            st.session_state.pred = None
+            st.session_state.error = None
+            st.session_state._archivo_cache = None
+            st.rerun()
 
     flores = verdes = maduras = 0
     if archivo is not None:
@@ -699,8 +712,7 @@ with tab_cap:
                     st.session_state.error = ("Ese archivo no parece una foto que pueda leer. Prueba con otra foto de la galería "
                                               "o toma una nueva con la cámara.")
 
-            if origen == "📸 Tomar foto":
-                st.rerun()
+            st.rerun()
 
         paso(2, "Resultado")
         problemas = st.session_state.get("problemas_foto") or []
@@ -794,14 +806,14 @@ with tab_cap:
                         texto_hoja, _ok = enviar_pendientes([nueva])
                     aviso += " " + texto_hoja
                 st.session_state.flash = aviso
-                st.session_state.ver += 1          # limpia la cámara para la próxima foto
+                st.session_state.ver += 1          # limpia para la próxima foto
                 st.session_state.firma_img = None
                 st.session_state.vista_jpeg = None
                 st.session_state.pred = None
                 st.session_state._archivo_cache = None
                 st.rerun()
     else:
-        st.markdown('<div class="vacio"><div class="ico">📷</div>Toma o elige una foto para empezar.</div>',
+        st.markdown('<div class="vacio"><div class="ico">📷</div>Toca el botón de arriba para abrir tu cámara y tomar la foto.</div>',
                     unsafe_allow_html=True)
     if st.session_state.consultas:
         st.caption(f"🧾 Consultas a Roboflow en esta sesión: {st.session_state.consultas}")
@@ -1025,7 +1037,7 @@ with tab_res:
                     st.error(f"No se pudo leer el archivo: {e}")
 
 # =====================================================================
-# GUÍA (EN ACORDEONES VERTICALES COMO EL PRIMER APP.PY, 100 % LEGIBLE EN MÓVIL)
+# GUÍA (INSTRUCCIÓN DE ICONO AL INICIO + ACORDEONES VERTICALES)
 # =====================================================================
 def ilustrar(clave, pie, foto_real=False):
     """Muestra la foto real en assets/mi_<clave>.jpg o, si no existe, la ilustración cacheada."""

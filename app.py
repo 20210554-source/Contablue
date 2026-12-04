@@ -36,19 +36,19 @@ def obtener_imagen_guia_cache(clave: str):
     return imagenes_guia.imagen_guia(clave)
 
 
-def comprimir_vista_previa(img: Image.Image, max_lado: int = 2048) -> bytes:
-    """Convierte la imagen a JPEG de alta nitidez para el celular y revisión."""
+def comprimir_vista_previa(img: Image.Image, max_lado: int = 2560) -> bytes:
+    """Convierte la imagen a JPEG de máxima nitidez sin comprimir en exceso."""
     copia = img.copy()
     copia.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
-    copia.convert("RGB").save(buf, format="JPEG", quality=95, optimize=True)
+    copia.convert("RGB").save(buf, format="JPEG", quality=98, subsampling=0)
     return buf.getvalue()
 
 
 @st.cache_data(show_spinner=False, max_entries=30)
 def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str,
                       confianza: float, solape: float, usar_mos: bool):
-    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 2048)
+    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 2560)
     problemas = nucleo.calidad_foto(img)
     gps = nucleo.gps_exif(datos_img)
 
@@ -60,7 +60,7 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
 
 
 # =====================================================================
-# Estilo (paleta arándano + Modo Sol + visor vertical estilo celular)
+# Estilo (paleta arándano + Modo Sol + tamaños proporcionados)
 # =====================================================================
 st.session_state.setdefault("modo_sol", False)
 
@@ -95,12 +95,15 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.6rem;
   font-size: 1.05rem !important; border: 2.5px solid #0f172a !important; }
 
-/* Visor vertical estilo cámara de celular */
+/* Visor vertical alto y amplio */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
-[data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; overflow: hidden !important; border-radius: 20px !important; }
+[data-testid="stCameraInput"] > div {
+  position: relative !important; width: 100% !important; min-height: 500px !important;
+  overflow: hidden !important; border-radius: 20px !important;
+}
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 68vh !important; min-height: 480px !important; max-height: 75vh !important;
+  width: 100% !important; height: 68vh !important; min-height: 500px !important; max-height: 76vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 3px solid #0f172a !important; display: block !important;
 }
@@ -115,25 +118,32 @@ footer { visibility: hidden; }
   width: auto !important; min-width: 0 !important; min-height: 2.5rem !important;
   padding: 0.3rem 0.75rem !important; border-radius: 12px !important;
   margin-top: 0 !important; z-index: 20 !important;
-  background: rgba(30, 41, 59, 0.82) !important; color: #ffffff !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.5) !important; font-size: 0.85rem !important;
+  background: rgba(30, 41, 59, 0.85) !important; color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important; font-size: 0.85rem !important;
 }
 
-/* Galería limpia */
+/* Cargador de imagen compacto */
 [data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
-  border: none !important; background: transparent !important;
-  padding: 0.2rem 0 !important; min-height: 0 !important;
+  display: flex !important; flex-direction: column !important; justify-content: center !important;
+  align-items: center !important; min-height: 110px !important; height: auto !important;
+  max-height: 210px !important; border: 2.5px dashed #0f172a !important;
+  background: #f8fafc !important; border-radius: 18px !important; padding: 0.9rem 1rem !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"],
 [data-testid="stFileUploader"] small { display: none !important; }
 [data-testid="stFileUploader"] section button {
-  width: 100% !important; min-height: 3.6rem !important;
-  border-radius: 16px !important; border: 2.5px solid #0f172a !important;
-  background: #ffffff !important; color: #000000 !important; font-weight: 900 !important;
+  width: 100% !important; max-width: 320px !important; min-height: 3.2rem !important;
+  border-radius: 14px !important; border: 2.5px solid #0f172a !important;
+  background: #0f172a !important; color: #ffffff !important; font-weight: 900 !important;
 }
 
-img { border-radius: 16px; border: 2px solid #0f172a; }
+/* Tamaño limpio de la imagen analizada */
+[data-testid="stImage"] img {
+  width: 100% !important; max-height: 68vh !important;
+  object-fit: contain !important; border-radius: 18px !important;
+  border: 2.5px solid #0f172a !important; background: #0f172a !important;
+}
 
 @media (max-width: 640px) {
   [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.4rem !important; }
@@ -204,12 +214,15 @@ footer { visibility: hidden; }
 .stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.3rem;
   font-size: 0.98rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* Visor vertical estilo cámara de celular */
+/* Visor vertical alto y amplio */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
-[data-testid="stCameraInput"] > div { position: relative !important; width: 100% !important; overflow: hidden !important; border-radius: 20px !important; }
+[data-testid="stCameraInput"] > div {
+  position: relative !important; width: 100% !important; min-height: 500px !important;
+  overflow: hidden !important; border-radius: 20px !important;
+}
 [data-testid="stCameraInput"] video,
 [data-testid="stCameraInput"] img {
-  width: 100% !important; height: 68vh !important; min-height: 480px !important; max-height: 75vh !important;
+  width: 100% !important; height: 68vh !important; min-height: 500px !important; max-height: 76vh !important;
   object-fit: cover !important; border-radius: 20px !important;
   border: 2px solid #4b5cc4 !important; display: block !important;
 }
@@ -223,25 +236,32 @@ footer { visibility: hidden; }
   width: auto !important; min-width: 0 !important; min-height: 2.5rem !important;
   padding: 0.3rem 0.75rem !important; border-radius: 12px !important;
   margin-top: 0 !important; z-index: 20 !important;
-  background: rgba(30, 41, 59, 0.80) !important; color: #ffffff !important;
+  background: rgba(30, 41, 59, 0.82) !important; color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.45) !important; font-size: 0.85rem !important;
 }
 
-/* Galería limpia */
+/* Cargador de imagen compacto */
 [data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
-  border: none !important; background: transparent !important;
-  padding: 0.2rem 0 !important; min-height: 0 !important;
+  display: flex !important; flex-direction: column !important; justify-content: center !important;
+  align-items: center !important; min-height: 110px !important; height: auto !important;
+  max-height: 210px !important; border: 2px dashed #9aa6ff !important;
+  background: #f8f9ff !important; border-radius: 18px !important; padding: 0.9rem 1rem !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"],
 [data-testid="stFileUploader"] small { display: none !important; }
 [data-testid="stFileUploader"] section button {
-  width: 100% !important; min-height: 3.6rem !important;
-  border-radius: 16px !important; border: 1.5px solid #4b5cc4 !important;
-  background: #ffffff !important; color: #1b1f4b !important; font-weight: 700 !important;
+  width: 100% !important; max-width: 320px !important; min-height: 3.2rem !important;
+  border-radius: 14px !important; border: 1.5px solid #4b5cc4 !important;
+  background: #4b5cc4 !important; color: #ffffff !important; font-weight: 700 !important;
 }
 
-img { border-radius: 16px; }
+/* Tamaño limpio de la imagen analizada */
+[data-testid="stImage"] img {
+  width: 100% !important; max-height: 68vh !important;
+  object-fit: contain !important; border-radius: 18px !important;
+  background: #1b1f4b !important;
+}
 
 @media (max-width: 640px) {
   [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.4rem !important; }
@@ -277,6 +297,15 @@ img { border-radius: 16px; }
 
 def paso(numero, texto):
     st.markdown(f'<div class="paso"><span class="num">{numero}</span>{texto}</div>', unsafe_allow_html=True)
+
+
+def limpiar_foto_actual():
+    st.session_state.ver += 1
+    st.session_state.firma_img = None
+    st.session_state.vista_jpeg = None
+    st.session_state.vista_sin_cajas = None
+    st.session_state.pred = None
+    st.session_state.error = None
 
 
 # =====================================================================
@@ -493,7 +522,7 @@ if sec == "capturar":
         st.markdown(
             '<div class="inicio"><b>Cómo empezar</b><br>'
             '1️⃣ Escribe el nombre del lote y elige la variedad.<br>'
-            '2️⃣ Elige <b>📸 Tomar foto</b> o <b>🖼️ Subir imagen</b>.<br>'
+            '2️⃣ Usa <b>📷 Tomar foto</b> o <b>🖼️ Subir imagen</b>.<br>'
             '3️⃣ Revisa el conteo y pulsa <b>Confirmar conteo y guardar muestra</b>.<br>'
             '4️⃣ Repite en 20 puntos del lote y mira el resultado en <b>📊 Resumen</b>.</div>',
             unsafe_allow_html=True,
@@ -545,13 +574,11 @@ if sec == "capturar":
 
     b_cam, b_gal = st.columns(2)
     with b_cam:
-        tipo_cam = "primary" if st.session_state.modo_entrada == "camara" else "secondary"
-        if st.button("📸 Tomar foto", type=tipo_cam, width="stretch", key="btn_opt_cam"):
+        if st.button("📷 Tomar foto", type="primary" if st.session_state.modo_entrada == "camara" else "secondary", width="stretch", key="btn_opt_cam"):
             st.session_state.modo_entrada = "camara"
             st.rerun()
     with b_gal:
-        tipo_gal = "primary" if st.session_state.modo_entrada == "galeria" else "secondary"
-        if st.button("🖼️ Subir imagen", type=tipo_gal, width="stretch", key="btn_opt_gal"):
+        if st.button("🖼️ Subir imagen", type="primary" if st.session_state.modo_entrada == "galeria" else "secondary", width="stretch", key="btn_opt_gal"):
             st.session_state.modo_entrada = "galeria"
             st.rerun()
 
@@ -610,14 +637,14 @@ if sec == "capturar":
                                 colores_dyn[k_orig] = "#2f9e6e"
 
                         dibujo, _ = nucleo.dibujar(img_c, pred_c, colores_dyn, nombres_dyn, True)
-                        st.session_state.vista_jpeg = comprimir_vista_previa(dibujo, max_lado=2048)
-                        st.session_state.vista_sin_cajas = comprimir_vista_previa(img_c, max_lado=2048)
+                        st.session_state.vista_jpeg = comprimir_vista_previa(dibujo, max_lado=2560)
+                        st.session_state.vista_sin_cajas = comprimir_vista_previa(img_c, max_lado=2560)
                     except Exception as e:
                         st.session_state.error = mensaje_error(e)
             else:
                 try:
-                    img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 2048)
-                    st.session_state.vista_jpeg = comprimir_vista_previa(img_tmp, max_lado=2048)
+                    img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 2560)
+                    st.session_state.vista_jpeg = comprimir_vista_previa(img_tmp, max_lado=2560)
                 except Exception:
                     st.session_state.error = "No se pudo leer ese archivo. Prueba con otra imagen."
 
@@ -634,13 +661,6 @@ if sec == "capturar":
         pred = st.session_state.get("pred")
         vista_jpeg = st.session_state.get("vista_jpeg")
 
-        if api_key and model_id and (pred is not None or st.session_state.get("error")):
-            if st.button("🔄 Volver a analizar esta foto", width="stretch", key="btn_reanalizar"):
-                st.session_state.firma_img = None
-                st.session_state.pred = None
-                st.session_state.error = None
-                st.rerun()
-
         if vista_jpeg is not None:
             if pred is not None and avanzado:
                 mostrar_cajas = st.toggle("Mostrar cajas", key="mostrar_cajas_val")
@@ -650,6 +670,17 @@ if sec == "capturar":
                 )
             else:
                 st.image(vista_jpeg, width="stretch")
+
+        if st.button("🗑️ Borrar / cambiar foto", width="stretch", key="btn_borrar_foto"):
+            limpiar_foto_actual()
+            st.rerun()
+
+        if api_key and model_id and (pred is not None or st.session_state.get("error")):
+            if st.button("🔄 Volver a analizar esta foto", width="stretch", key="btn_reanalizar"):
+                st.session_state.firma_img = None
+                st.session_state.pred = None
+                st.session_state.error = None
+                st.rerun()
 
         if pred is not None:
             conteo = nucleo.contar(pred)
@@ -718,10 +749,7 @@ if sec == "capturar":
                         texto_hoja, _ok = enviar_pendientes([nueva])
                     aviso += " " + texto_hoja
                 st.session_state.flash = aviso
-                st.session_state.ver += 1
-                st.session_state.firma_img = None
-                st.session_state.vista_jpeg = None
-                st.session_state.pred = None
+                limpiar_foto_actual()
                 st.rerun()
 
     if st.session_state.consultas:

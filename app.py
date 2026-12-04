@@ -2,12 +2,14 @@
 
 Ejecutar:  streamlit run app.py     (requiere Streamlit >= 1.52)
 """
+import base64
 import hashlib
 import io
 from datetime import datetime
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 from PIL import Image, ImageFilter
 
 import nucleo
@@ -26,9 +28,6 @@ st.set_page_config(
 )
 
 
-# =====================================================================
-# Caché ligera para evitar lentitud y congelamientos en celular
-# =====================================================================
 @st.cache_data(show_spinner=False, max_entries=16)
 def obtener_imagen_guia_cache(clave: str):
     if imagenes_guia is None:
@@ -36,22 +35,22 @@ def obtener_imagen_guia_cache(clave: str):
     return imagenes_guia.imagen_guia(clave)
 
 
-def comprimir_vista_previa(img: Image.Image, max_lado: int = 2560) -> bytes:
-    """Convierte la imagen a JPEG de alta nitidez con realce suave de bordes."""
+def comprimir_vista_previa(img: Image.Image, max_lado: int = 4096) -> bytes:
+    """Devuelve la imagen con máxima nitidez sin compresión con pérdida."""
     copia = img.copy()
     copia.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
-    rgb = copia.convert("RGB").filter(
-        ImageFilter.UnsharpMask(radius=1.2, percent=130, threshold=3)
+    nitida = copia.convert("RGB").filter(
+        ImageFilter.UnsharpMask(radius=1.5, percent=170, threshold=2)
     )
     buf = io.BytesIO()
-    rgb.save(buf, format="JPEG", quality=98, subsampling=0)
+    nitida.save(buf, format="PNG", optimize=False)
     return buf.getvalue()
 
 
 @st.cache_data(show_spinner=False, max_entries=30)
 def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str,
                       confianza: float, solape: float, usar_mos: bool):
-    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 2560)
+    img = nucleo.preparar_imagen(io.BytesIO(datos_img), 4096)
     problemas = nucleo.calidad_foto(img)
     gps = nucleo.gps_exif(datos_img)
 
@@ -62,9 +61,6 @@ def detectar_en_cache(huella: str, datos_img: bytes, api_key: str, model_id: str
     return img, pred, problemas, gps
 
 
-# =====================================================================
-# Estilo (paleta arándano + Modo Sol + obturador circular)
-# =====================================================================
 st.session_state.setdefault("modo_sol", False)
 
 if st.session_state.modo_sol:
@@ -95,10 +91,9 @@ footer { visibility: hidden; }
 [data-testid="stMetricLabel"] { color: #0f172a; font-weight: 800; font-size: 1rem; }
 [data-testid="stMetricValue"] { color: #000000; font-weight: 900; font-size: 1.9rem; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; border: 2.5px solid #0f172a !important; }
-.stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.6rem;
-  font-size: 1.05rem !important; border: 2.5px solid #0f172a !important; }
+.stButton > button, .stDownloadButton > button { border-radius: 16px; font-weight: 900; min-height: 3.4rem;
+  font-size: 0.98rem !important; border: 2.5px solid #0f172a !important; }
 
-/* Visor vertical con obturador circular limpio */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
 [data-testid="stCameraInput"] > div {
   position: relative !important; width: 100% !important;
@@ -134,7 +129,6 @@ footer { visibility: hidden; }
   border: 1.5px solid rgba(255, 255, 255, 0.55) !important; font-size: 0.85rem !important;
 }
 
-/* Cargador de imagen compacto */
 [data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
   display: flex !important; flex-direction: column !important; justify-content: center !important;
@@ -150,7 +144,6 @@ footer { visibility: hidden; }
   background: #0f172a !important; color: #ffffff !important; font-weight: 900 !important;
 }
 
-/* Tamaño limpio de la imagen analizada */
 [data-testid="stImage"] img {
   width: 100% !important; max-height: 68vh !important;
   object-fit: contain !important; border-radius: 18px !important;
@@ -158,7 +151,7 @@ footer { visibility: hidden; }
 }
 
 @media (max-width: 640px) {
-  [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.4rem !important; }
+  [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.35rem !important; }
   [data-testid="stColumn"], [data-testid="column"] { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
   [data-testid="stMetric"] { padding: 0.65rem; }
   [data-testid="stMetricValue"] { font-size: 1.55rem; }
@@ -224,9 +217,8 @@ footer { visibility: hidden; }
 [data-testid="stMetricValue"] { color: #1b1f4b; font-weight: 800; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 18px; box-shadow: 0 2px 10px rgba(27, 31, 75, 0.05); }
 .stButton > button, .stDownloadButton > button { border-radius: 14px; font-weight: 700; min-height: 3.3rem;
-  font-size: 0.98rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
+  font-size: 0.94rem !important; box-shadow: 0 3px 8px rgba(27, 31, 75, 0.12); }
 
-/* Visor vertical con obturador circular limpio */
 [data-testid="stCameraInput"] { width: 100% !important; position: relative !important; z-index: 1 !important; }
 [data-testid="stCameraInput"] > div {
   position: relative !important; width: 100% !important;
@@ -262,7 +254,6 @@ footer { visibility: hidden; }
   border: 1px solid rgba(255, 255, 255, 0.45) !important; font-size: 0.85rem !important;
 }
 
-/* Cargador de imagen compacto */
 [data-testid="stFileUploader"] { width: 100% !important; }
 [data-testid="stFileUploader"] section {
   display: flex !important; flex-direction: column !important; justify-content: center !important;
@@ -278,7 +269,6 @@ footer { visibility: hidden; }
   background: #4b5cc4 !important; color: #ffffff !important; font-weight: 700 !important;
 }
 
-/* Tamaño limpio de la imagen analizada */
 [data-testid="stImage"] img {
   width: 100% !important; max-height: 68vh !important;
   object-fit: contain !important; border-radius: 18px !important;
@@ -286,7 +276,7 @@ footer { visibility: hidden; }
 }
 
 @media (max-width: 640px) {
-  [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.4rem !important; }
+  [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 0.35rem !important; }
   [data-testid="stColumn"], [data-testid="column"] { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
   [data-testid="stMetric"] { padding: 0.65rem; }
   [data-testid="stMetricValue"] { font-size: 1.45rem; }
@@ -328,11 +318,9 @@ def limpiar_foto_actual():
     st.session_state.vista_sin_cajas = None
     st.session_state.pred = None
     st.session_state.error = None
+    st.session_state.foto_nativa_bytes = None
 
 
-# =====================================================================
-# Estado y valores por defecto
-# =====================================================================
 def secreto(nombre, defecto=""):
     try:
         return st.secrets.get(nombre, defecto)
@@ -377,7 +365,8 @@ for k, v in {
     "lote_txt": "Lote 1",
     "seccion_activa": "capturar",
     "mostrar_cajas_val": True,
-    "modo_entrada": "camara",
+    "modo_entrada": "nativa",
+    "foto_nativa_bytes": None,
 }.items():
     st.session_state.setdefault(k, v)
 
@@ -464,9 +453,6 @@ def restablecer_ajustes():
         st.session_state[k] = DEFECTOS[k]
 
 
-# =====================================================================
-# Cabecera + Modo Sol + Modo Avanzado + Navegación rápida
-# =====================================================================
 n_total = len(st.session_state.muestras)
 chip_guardado = '<span class="chip">💾 Sesión activa</span>' if n_total else ""
 if hoja_configurada():
@@ -544,7 +530,7 @@ if sec == "capturar":
         st.markdown(
             '<div class="inicio"><b>Cómo empezar</b><br>'
             '1️⃣ Escribe el nombre del lote y elige la variedad.<br>'
-            '2️⃣ Pulsa el círculo para capturar o usa <b>🖼️ Subir imagen</b> con la cámara del celular.<br>'
+            '2️⃣ Usa <b>📱 Cámara nativa</b> para máxima nitidez, <b>📷 Cámara web</b> o <b>🖼️ Subir imagen</b>.<br>'
             '3️⃣ Revisa el conteo y pulsa <b>Confirmar conteo y guardar muestra</b>.<br>'
             '4️⃣ Repite en 20 puntos del lote y mira el resultado en <b>📊 Resumen</b>.</div>',
             unsafe_allow_html=True,
@@ -594,9 +580,13 @@ if sec == "capturar":
         unsafe_allow_html=True,
     )
 
-    b_cam, b_gal = st.columns(2)
+    b_nat, b_cam, b_gal = st.columns(3)
+    with b_nat:
+        if st.button("📱 Cámara nativa", type="primary" if st.session_state.modo_entrada == "nativa" else "secondary", width="stretch", key="btn_opt_nat"):
+            st.session_state.modo_entrada = "nativa"
+            st.rerun()
     with b_cam:
-        if st.button("📷 Tomar foto", type="primary" if st.session_state.modo_entrada == "camara" else "secondary", width="stretch", key="btn_opt_cam"):
+        if st.button("📷 Cámara web", type="primary" if st.session_state.modo_entrada == "camara" else "secondary", width="stretch", key="btn_opt_cam"):
             st.session_state.modo_entrada = "camara"
             st.rerun()
     with b_gal:
@@ -604,23 +594,69 @@ if sec == "capturar":
             st.session_state.modo_entrada = "galeria"
             st.rerun()
 
-    if st.session_state.modo_entrada == "camara":
-        archivo = st.camera_input(
-            "Cámara",
+    datos_entrada = None
+    if st.session_state.modo_entrada == "nativa":
+        st.caption("Abre la cámara del celular con enfoque real y alta resolución. Si no abre la cámara en escritorio, usa Cámara web o Subir imagen.")
+        archivo_nat = st.file_uploader(
+            "Cámara nativa",
+            key=f"nat_up_{st.session_state.ver}",
+            type=["jpg", "jpeg", "png", "webp", "heic"],
+            label_visibility="collapsed",
+        )
+        components.html(
+            f"""
+            <div style="display:flex;justify-content:center;margin-top:4px;">
+              <label for="nat_cam_{st.session_state.ver}" style="
+                display:inline-flex;align-items:center;justify-content:center;gap:8px;
+                background:#1b1f4b;color:#ffffff;font-weight:700;font-size:14px;
+                padding:10px 18px;border-radius:12px;cursor:pointer;font-family:sans-serif;">
+                📸 Abrir cámara del teléfono
+              </label>
+              <input id="nat_cam_{st.session_state.ver}" type="file" accept="image/*" capture="environment" style="display:none;" />
+            </div>
+            <script>
+              const inp = document.getElementById("nat_cam_{st.session_state.ver}");
+              if (inp) {{
+                inp.addEventListener("change", (e) => {{
+                  const file = e.target.files && e.target.files[0];
+                  if (!file) return;
+                  const dt = new DataTransfer();
+                  dt.items.add(file);
+                  const parentDoc = window.parent.document;
+                  const target = parentDoc.querySelector('[data-testid="stFileUploader"] input[type="file"]');
+                  if (target) {{
+                    target.files = dt.files;
+                    target.dispatchEvent(new Event("change", {{ bubbles: true }}));
+                  }}
+                }});
+              }}
+            </script>
+            """,
+            height=54,
+        )
+        if archivo_nat is not None:
+            datos_entrada = archivo_nat.getvalue()
+    elif st.session_state.modo_entrada == "camara":
+        archivo_cam = st.camera_input(
+            "Cámara web",
             key=f"cam_{st.session_state.ver}",
             label_visibility="collapsed",
         )
+        if archivo_cam is not None:
+            datos_entrada = archivo_cam.getvalue()
     else:
-        archivo = st.file_uploader(
+        archivo_gal = st.file_uploader(
             "Galería",
             key=f"gal_up_{st.session_state.ver}",
             type=["jpg", "jpeg", "png", "webp", "heic"],
             label_visibility="collapsed",
         )
+        if archivo_gal is not None:
+            datos_entrada = archivo_gal.getvalue()
 
     flores = verdes = maduras = 0
-    if archivo is not None:
-        datos = archivo.getvalue()
+    if datos_entrada is not None:
+        datos = datos_entrada
         huella = hashlib.md5(datos).hexdigest()
         usar_mos = bool(st.session_state.mosaicos and avanzado)
         clave_analisis = (huella, usar_mos, st.session_state.confianza, st.session_state.solape)
@@ -659,14 +695,14 @@ if sec == "capturar":
                                 colores_dyn[k_orig] = "#2f9e6e"
 
                         dibujo, _ = nucleo.dibujar(img_c, pred_c, colores_dyn, nombres_dyn, True)
-                        st.session_state.vista_jpeg = comprimir_vista_previa(dibujo, max_lado=2560)
-                        st.session_state.vista_sin_cajas = comprimir_vista_previa(img_c, max_lado=2560)
+                        st.session_state.vista_jpeg = comprimir_vista_previa(dibujo, max_lado=4096)
+                        st.session_state.vista_sin_cajas = comprimir_vista_previa(img_c, max_lado=4096)
                     except Exception as e:
                         st.session_state.error = mensaje_error(e)
             else:
                 try:
-                    img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 2560)
-                    st.session_state.vista_jpeg = comprimir_vista_previa(img_tmp, max_lado=2560)
+                    img_tmp = nucleo.preparar_imagen(io.BytesIO(datos), 4096)
+                    st.session_state.vista_jpeg = comprimir_vista_previa(img_tmp, max_lado=4096)
                 except Exception:
                     st.session_state.error = "No se pudo leer ese archivo. Prueba con otra imagen."
 
